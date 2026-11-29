@@ -13,7 +13,7 @@ The #1 cause of unproductive sessions is skipping the context load. Before touch
 4. **Run `./ops.sh check-integrity`.** Mechanical drift detector for permanent ongoing obligations: unfiled call transcripts, stale `handoff_note.md` / `session_history.md`. Resolve anything it flags before starting work. This catches the gaps that relevance-gated context loading structurally misses.
 5. **Run a health check** before touching anything client-visible: build passes, typecheck status known, deploy healthy.
 6. **Summarize current state back to the user before proposing changes.** If you can't summarize it, you haven't read enough.
-7. **One batch = one chat.** Long chats degrade. When a batch of work commits cleanly, end the session and start fresh.
+7. **Stay in the chat.** Long sessions compact and carry on; logs, memory and handoff notes mean nothing is lost when they do. Never suggest the owner open a new chat. Read bulk inputs through a subagent or digest, not into the conversation. If a session is genuinely degrading (tool errors, drift, repeated mistakes), say so with evidence and hand the work off yourself.
 8. **Never bundle "while I'm at it" fixes.** One commit per logical change.
 
 If anything in this file conflicts with a memory file, **the memory file wins**. Memory files are the record of lessons learned; CLAUDE.md is a summary that can drift.
