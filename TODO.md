@@ -4,9 +4,8 @@
 ## Backlog: Setup
 
 - [ ] **Call transcription in the scaffold.** Add a generic `./ops.sh transcribe <recording>` (local faster-whisper
-      on the GPU through `uv` and `ffmpeg`), so every box can turn a call recording into `.transcripts/` and file it
-      the `docs/calls/` way. Three boxes already use a copy of one script. Strip it of any box's specifics (no lesson
-      or OBS references) before it enters the template; the public remote gets nothing internal. Queued 2026-11-20.
+      on the GPU through `uv` and `ffmpeg`), so any project can turn a call recording into `.transcripts/` and file it
+      the `docs/calls/` way. Keep it free of any one project's specifics. Queued 2026-11-20.
 
 - [ ] Run /bobi-stack to auto-fill CLAUDE.md with real project data
 - [ ] Create Supabase project and add env vars to .env.local
