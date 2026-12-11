@@ -1,0 +1,2 @@
+# One allowed remote per line (a URL prefix). A git push anywhere else is blocked.
+# Example: https://github.com/your-name/

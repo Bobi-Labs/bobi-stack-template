@@ -1,0 +1,6 @@
+{
+  "name": "bobi-estate-map",
+  "version": "1.0.0",
+  "description": "An estate map for Claude Code: one registry of your project boxes, drawn as a self-contained page with the keeper in the middle and each box's toolbelt.",
+  "license": "MIT"
+}

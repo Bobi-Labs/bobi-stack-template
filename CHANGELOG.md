@@ -4,6 +4,34 @@ Date-keyed, hand-written, one entry per meaningful change. **Not semver.** bobi-
 
 A downstream project reads this to decide whether a pattern is worth re-pulling. Keep entries about *what changed and why it matters to a project built on this*, not commit-by-commit detail.
 
+Since 2.0, `package.json` carries a core version (`2.0.0`). It exists so an add-on can say which core it needs; the
+scaffold itself is still not tagged or released.
+
+## 2026-12-11: Bobi Stack 2.0
+
+**A UI layer, add-ons picked at setup, and a security floor on by default.** A project started from this gets
+working screens to copy, a way to add optional capabilities and take them out again, and an agent that is refused the
+dangerous commands from its first session.
+
+- **UI layer.** shadcn/ui components copied at a pinned commit, each with its source and licence in
+  `components/ui/SOURCES.md`. Plus a data table that renders one of six data states, forms that put a database error
+  on the field it belongs to, an app shell (sidebar, breadcrumb, Ctrl+K command menu, theme that follows the device),
+  and date pickers that store a calendar date as text and a moment in UTC. See `/states`.
+- **Add-ons.** `./ops.sh addons` lists, installs, verifies and removes optional packages in `addons/`. Installing is
+  safe to run twice, never overwrites a file you edited, runs no add-on code and never writes settings, hooks or
+  `CLAUDE.md` directly. Seven ship: second-brain, estate-map, tool-box, taskboard, security-view, tutor and lessons.
+  `addons/README.md` is the contract. Setup (`KICKOFF.md`) offers them.
+- **Security baseline.** `.claude/settings.json` now denies reading or changing secret files and the guard's own
+  settings, force pushes, remote deletes, global git config, pipe-to-shell and drive-wide deletes, and asks before
+  pushes, deletes, installs and publishing. Two guard hooks add the checks a pattern can't make. A push goes only to a
+  repo in `.claude/hooks/remotes.allow`, which you create yourself. **In an existing project, expect new prompts, and
+  create `remotes.allow` before your next push.**
+- **Licence: MIT.** The code is MIT, copyright Bobi Labs. The name and logo are not covered.
+- **A shorter `CLAUDE.md`.** It drops from about 35,000 characters to about 10,000: nine sections moved word for word
+  into `docs/`, each leaving one line saying when to read it. A run of 20 probe questions showed none answered worse.
+- **Docs.** The guidance speaks to whoever owns the project, and step 7 of the session checklist now says to stay in
+  the chat instead of starting fresh.
+
 ## 2026-11-10 (later)
 
 **Dependencies: the 13 open Dependabot alerts are cleared, including two unauthenticated RCEs in
@@ -95,7 +123,7 @@ Agents that agree too easily, and builds nobody stress-tested before starting.
 Completes the August back-port begun this morning: multi-agent coordination, claims discipline, and
 a session-end step for recurring obligations.
 
-- **New: `docs/multi-agent.md`** — the first scaffold content for estates where several agent seats
+- **New: `docs/multi-agent.md`**: the first scaffold content for estates where several agent seats
   work many repos. **Explicitly skippable for single-box projects**, and says so in its first line.
   Six load-bearing rules (one repo one owner with carve-outs *named*; walls ship with a sanctioned
   channel or get breached by necessity; seams where the file is a channel and not an owner; one
@@ -111,7 +139,7 @@ a session-end step for recurring obligations.
   limp-along.
 
 - **Session-END gains step 8: sweep recurring obligations.** Relevance-gated context loading
-  structurally cannot catch an obligation that was irrelevant to today's task — a demo trailing the
+  structurally cannot catch an obligation that was irrelevant to today's task: a demo trailing the
   product, a shared log owed a reply, a surface that must flip to past tense. The boundary is the
   only place those get caught, so the boundary now owns them.
 

@@ -1,0 +1,6 @@
+{
+  "name": "bobi-lessons",
+  "version": "0.1.1",
+  "description": "One evidence format for lessons, kept in an index read on demand instead of always-on files.",
+  "license": "MIT"
+}

@@ -26,7 +26,7 @@ behaving correctly in the absence of a decision. **This file is where the decisi
 2. **Read this file first.**
 3. If it is listed as `SETTLED`, it is handled. Do not escalate, do not add it to a waiting list, do
    not file it. Mention it only if you have **new evidence**, and say what the new evidence is.
-4. If it is not listed, **triage before escalating** (see CLAUDE.md, Security), then file it.
+4. If it is not listed, **triage before escalating** (see `docs/security.md`), then file it.
 5. Someone records a verdict here, and it stops being novel for every future session.
 
 ## OPEN: genuinely live, not noise

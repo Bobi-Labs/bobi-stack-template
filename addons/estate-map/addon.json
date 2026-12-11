@@ -1,0 +1,50 @@
+{
+  "id": "estate-map",
+  "name": "Estate map",
+  "version": "1.0.0",
+  "summary": "Keeps one registry of every box in your estate and draws it as a self-contained page, keeper in the middle, boxes coloured by state, each with its toolbelt.",
+  "requires": {
+    "core": ">=2.0.0",
+    "addons": []
+  },
+  "asks": [
+    {
+      "key": "keeperName",
+      "question": "What do you call the box that sits in the middle and keeps the estate?",
+      "default": "Keeper"
+    },
+    {
+      "key": "estateDir",
+      "question": "Which folder holds the registry and the map, relative to the project root?",
+      "default": "estate"
+    }
+  ],
+  "files": [
+    {
+      "from": "templates/registry.json",
+      "to": "{{estateDir}}/registry.json"
+    },
+    {
+      "from": "templates/scripts/build-estate-map.mjs",
+      "to": "{{estateDir}}/scripts/build-estate-map.mjs"
+    }
+  ],
+  "claudeMdLine": "- **estate-map**: `{{estateDir}}/registry.json` lists every box; when a box is added, shelved or retired, update it and rebuild the map (`estate-map` skill).",
+  "permissions": {
+    "allow": [],
+    "ask": [],
+    "deny": []
+  },
+  "needs": [],
+  "verify": [
+    {
+      "file": "{{estateDir}}/registry.json"
+    },
+    {
+      "file": "{{estateDir}}/scripts/build-estate-map.mjs"
+    },
+    {
+      "skill": "estate-map"
+    }
+  ]
+}

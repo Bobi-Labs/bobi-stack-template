@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskboard</title>
+<style>
+  /* Deliberately not the AI default (near-black page, one bright accent, glow
+     cards). This is a planning board: warm paper in light, cool slate in dark,
+     and the only colour that carries meaning is the lane, the needs-you flag
+     and an unanswered ping. Everything else is ink on board. */
+  :root{
+    --paper:#f4f1ea; --board:#ece7dc; --card:#fffdf8; --ink:#241f1a;
+    --ink-soft:#6b625a; --rule:#d8d0c2; --rule-strong:#b9ae9b;
+    --flag:#b4341f; --flag-bg:#fbe9e5; --flag-ink:#fff;
+    --ping:#7a4a00; --ping-bg:#fbf0dc; --ping-ink:#fff;
+    --focus:#2f6f8f;
+    --radius:5px;
+    --shadow:0 1px 0 rgba(36,31,26,.06), 0 1px 3px rgba(36,31,26,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#14181d; --board:#1a1f26; --card:#222932; --ink:#e7ecf2;
+      --ink-soft:#97a3b2; --rule:#2e3742; --rule-strong:#44505e;
+      --flag:#ff8f76; --flag-bg:#3a211b; --flag-ink:#2a1008;
+      --ping:#f0b457; --ping-bg:#352a14; --ping-ink:#231905;
+      --focus:#6fb6d8;
+      --shadow:0 1px 0 rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#14181d; --board:#1a1f26; --card:#222932; --ink:#e7ecf2;
+    --ink-soft:#97a3b2; --rule:#2e3742; --rule-strong:#44505e;
+    --flag:#ff8f76; --flag-bg:#3a211b; --flag-ink:#2a1008;
+    --ping:#f0b457; --ping-bg:#352a14; --ping-ink:#231905;
+    --focus:#6fb6d8;
+    --shadow:0 1px 0 rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink); min-height:100vh;
+    font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1400px;margin:0 auto;padding:18px 16px 56px}
+
+  /* top bar */
+  header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:650}
+  .sub{color:var(--ink-soft);font-size:13px}
+  .spacer{flex:1 1 auto}
+  .btn{
+    font:inherit;font-size:13px;color:var(--ink);background:var(--card);
+    border:1px solid var(--rule-strong);border-radius:var(--radius);
+    padding:7px 11px;min-height:36px;cursor:pointer;
+  }
+  .btn:hover{border-color:var(--ink-soft)}
+  .btn:active{transform:translateY(1px)}
+  .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+  .btn.danger{color:var(--flag);border-color:var(--flag)}
+  .btn:disabled{opacity:.4;cursor:default}
+  :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+  /* banner: the board in one glance */
+  .banner{
+    background:var(--board);border:1px solid var(--rule);border-radius:var(--radius);
+    padding:12px 14px;margin-bottom:14px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;
+  }
+  .stat{display:flex;flex-direction:column;gap:2px;flex:none}
+  .stat b{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
+  .stat span{font-size:11px;color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase}
+  .stat.hot b{color:var(--flag)}
+  .stat.warm b{color:var(--ping)}
+  .banner .say{flex:1 1 220px;font-size:13px;color:var(--ink-soft);min-width:0}
+
+  /* lanes */
+  nav.lanes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+  .lane-btn{
+    font:inherit;font-size:13px;cursor:pointer;background:transparent;color:var(--ink-soft);
+    border:1px solid transparent;border-radius:var(--radius);padding:8px 12px;min-height:40px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .lane-btn:hover{color:var(--ink);background:var(--board)}
+  .lane-btn[aria-current="true"]{color:var(--ink);background:var(--board);border-color:var(--rule-strong);font-weight:600}
+  .dot{width:9px;height:9px;border-radius:2px;flex:none}
+  .count{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-soft)}
+  .lane-btn[aria-current="true"] .count{color:var(--ink)}
+  .filters{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+  .filters .flabel{font-size:11px;color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase}
+  .chip{
+    padding:5px 10px;border-radius:999px;border:1px solid var(--rule);background:none;
+    color:var(--ink-soft);font:inherit;font-size:12px;cursor:pointer;line-height:1.2
+  }
+  .chip:hover{color:var(--ink);background:var(--board)}
+  .chip[aria-pressed="true"]{
+    color:var(--ink);background:var(--board);border-color:var(--rule-strong);font-weight:600
+  }
+  .chip[aria-pressed="true"].c-high{border-color:var(--flag);color:var(--flag)}
+  /* The filter row sits at the end of the lane nav on a wide screen and drops
+     onto its own line on a narrow one, where margin-left:auto would otherwise
+     shove it against the right edge of a half-empty row. */
+  @media (max-width:760px){ .filters{margin-left:0;width:100%;padding-top:4px} }
+  .lrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  .lrow:last-child{border-bottom:0}
+  .lrow .in{flex:1 1 auto;min-width:0}
+  .lrow .lmeta{font-size:12px;color:var(--ink-soft);flex:1 1 auto;min-width:0}
+  /* Buttons and counts keep their words whole; only the name field gives way. */
+  .lrow .btn{flex:none;white-space:nowrap}
+  .lrow .lcount{flex:none;white-space:nowrap;font-size:12px;color:var(--ink-soft)}
+  .needs-pip{
+    font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;
+    background:var(--flag-bg);color:var(--flag);border-radius:999px;padding:1px 6px;
+  }
+
+  /* columns */
+  .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+  @media (max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .col{background:var(--board);border:1px solid var(--rule);border-radius:var(--radius);padding:10px;min-height:120px}
+  /* On a phone the columns stack, so an empty one is pure cost: it pushes the
+     card that matters below a screenful of nothing. An empty column is its
+     heading and nothing else.
+
+     ⚠️ This block MUST stay below the .col rule above. It sat above it, and
+     both are specificity 0-1-0, so the later .col won and min-height:120px
+     applied at every width — the override read as present in the source and
+     was dead in the browser. Measured, not assumed: getComputedStyle said
+     120px on a 390px viewport. A media query is not more specific than the
+     rule it is overriding. */
+  @media (max-width:620px){
+    .cols{grid-template-columns:1fr}
+    .col{min-height:0}
+    .col.is-empty{padding:6px 10px}
+    .col.is-empty h2{margin-bottom:2px}
+    .col.is-empty .empty{display:none}
+  }
+  .col.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
+  .col h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:2px 2px 10px;display:flex;gap:8px}
+  .col h2 .n{margin-left:auto;font-variant-numeric:tabular-nums}
+
+  /* cards */
+  .card{
+    background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--lane,var(--rule-strong));
+    border-radius:var(--radius);padding:10px;margin-bottom:8px;box-shadow:var(--shadow);cursor:grab;
+  }
+  .card:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+  .card.flagged{border-color:var(--flag)}
+  .card.dragging{opacity:.45;cursor:grabbing}
+  /* The title opens the detail. A button, so keyboard and screen readers get
+     it for free, and so dragging the card never fights the click. */
+  button.t{
+    font:inherit;font-weight:560;line-height:1.35;text-align:left;background:none;border:0;
+    padding:0;margin:0 0 7px;color:inherit;cursor:pointer;width:100%;overflow-wrap:anywhere;
+  }
+  button.t:hover{text-decoration:underline;text-underline-offset:2px}
+  /* A note exists because the task was not clear on its own, so show the start
+     of it on the face rather than hiding every word behind a click. */
+  .ex{
+    font-size:12px;color:var(--ink-soft);margin:-2px 0 7px;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    overflow-wrap:anywhere;
+  }
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--ink-soft)}
+  .tag{border:1px solid var(--rule-strong);border-radius:3px;padding:1px 5px;white-space:nowrap}
+  .tag.p-high{color:var(--flag);border-color:var(--flag)}
+  .tag.you{background:var(--flag);color:var(--flag-ink);border-color:var(--flag);font-weight:650}
+  .tag.ping{background:var(--ping);color:var(--ping-ink);border-color:var(--ping);font-weight:650}
+  /* Only a real link is dressed as one. A source is usually a file path,
+     which is not clickable, so it must not underline or react to hover. */
+  .src{color:var(--ink-soft);text-decoration:none;overflow-wrap:anywhere}
+  a.src{text-decoration:underline;text-underline-offset:2px}
+  a.src:hover{color:var(--ink)}
+  .moves{display:flex;gap:4px;margin-top:8px;align-items:center}
+  .mv{
+    font:inherit;font-size:11px;line-height:1;cursor:pointer;background:transparent;color:var(--ink-soft);
+    border:1px solid var(--rule);border-radius:3px;min-width:34px;min-height:30px;
+  }
+  .mv:hover:not(:disabled){color:var(--ink);border-color:var(--ink-soft)}
+  .mv:disabled{opacity:.3;cursor:default}
+
+  /* detail dialog */
+  dialog{
+    border:1px solid var(--rule-strong);border-radius:8px;background:var(--card);color:var(--ink);
+    padding:0;max-width:660px;width:calc(100vw - 28px);
+    box-shadow:0 12px 44px rgba(0,0,0,.34);
+  }
+  dialog::backdrop{background:rgba(0,0,0,.46)}
+  .dlg{display:flex;flex-direction:column;max-height:calc(100vh - 52px)}
+  .dlg-hd{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--rule)}
+  .dlg-hd h3{margin:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;flex:1 1 auto}
+  .dlg-bd{padding:4px 16px 14px;overflow:auto;flex:1 1 auto}
+  .dlg-ft{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--rule);align-items:center}
+  .x{font:inherit;font-size:18px;line-height:1;background:none;border:1px solid transparent;color:var(--ink-soft);
+     cursor:pointer;border-radius:var(--radius);min-width:34px;min-height:34px;flex:none}
+  .x:hover{color:var(--ink);border-color:var(--rule-strong)}
+  .kv{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;margin:12px 0 4px;font-size:13.5px}
+  .kv dt{color:var(--ink-soft);font-size:12px;padding-top:2px}
+  .kv dd{margin:0;overflow-wrap:anywhere}
+  .notes{white-space:pre-wrap;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere;margin:4px 0 0}
+  .muted{color:var(--ink-soft);font-style:italic}
+  h4{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);
+     margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--rule)}
+
+  label.f{display:block;font-size:12px;color:var(--ink-soft);margin:11px 0 3px}
+  .in{
+    font:inherit;font-size:14px;width:100%;color:var(--ink);background:var(--paper);
+    border:1px solid var(--rule-strong);border-radius:var(--radius);padding:7px 9px;min-height:38px;
+  }
+  textarea.in{min-height:92px;resize:vertical;line-height:1.55}
+  .grid2{display:flex;gap:10px;flex-wrap:wrap}
+  .grid2 > div{flex:1 1 150px;min-width:0}
+  .check{display:flex;align-items:center;gap:8px;margin:13px 0 2px;font-size:13.5px}
+  .check input{width:18px;height:18px;accent-color:var(--flag);flex:none}
+
+  /* comments */
+  .cmts{margin:2px 0 0}
+  .cmt{border-top:1px solid var(--rule);padding:9px 0}
+  .cmt:first-child{border-top:0;padding-top:2px}
+  .cmt .who{font-size:11.5px;color:var(--ink-soft);margin-bottom:2px}
+  .cmt .who b{color:var(--ink);font-weight:600}
+  .cmt .body{font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  /* archive */
+  .arch{display:flex;flex-direction:column;gap:8px}
+  .arow{
+    background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);
+    padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  }
+  .arow .at{flex:1 1 260px;min-width:0;font-size:14px;overflow-wrap:anywhere}
+  .arow .aw{font-size:11.5px;color:var(--ink-soft)}
+
+  /* states */
+  .note{border:1px dashed var(--rule-strong);border-radius:var(--radius);padding:18px;color:var(--ink-soft);font-size:13.5px}
+  .note strong{color:var(--ink);font-weight:600}
+  .empty{color:var(--ink-soft);font-size:12.5px;padding:8px 2px;font-style:italic}
+  .err{border-color:var(--flag);color:var(--flag)}
+  .err.note{margin-bottom:14px}
+  .dismiss{background:none;border:1px solid currentColor;border-radius:6px;color:inherit;
+    cursor:pointer;font:inherit;font-size:12px;padding:3px 9px;min-height:28px}
+  .skel{height:58px;background:var(--board);border:1px solid var(--rule);border-radius:var(--radius);margin-bottom:8px;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:.9}}
+  .saving{font-size:12px;color:var(--ink-soft);margin-left:6px}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    .btn:active{transform:none}
+  }
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Taskboard</h1>
+    <span class="sub" id="sub">Loading…</span>
+    <span class="spacer"></span>
+    <button class="btn primary" id="add">Add card</button>
+    <button class="btn" id="archBtn" aria-pressed="false">Archive</button>
+    <button class="btn" id="lanesBtn">Lanes</button>
+    <!-- No title here. A title beats the button's own text in the accessible
+         name, so this one announced as "Show only cards flagged as needing
+         you" while reading "Needs you only" — the visible label was not in
+         the accessible name at all (WCAG 2.5.3). The text says enough. -->
+    <button class="btn" id="flagOnly" aria-pressed="false">Needs you only</button>
+    <button class="btn" id="theme" title="Switch theme">Theme</button>
+  </header>
+
+  <section class="banner" id="banner" aria-label="Board summary"></section>
+  <nav class="lanes" id="lanes" aria-label="Lanes"></nav>
+  <main id="main"></main>
+  <p aria-live="polite" class="vh" id="live"></p>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+/* ────────────────────────────────────────────────────────────────
+   Taskboard — the Claude edition.
+
+   One page, one shared database. A person works the board here; Claude
+   reads and writes the same rows from any session, so the board is the
+   same object to both.
+
+   DATA MODEL (even path segments are documents, odd are collections):
+     cards/<id>                   {lane, column, title, owner, priority,
+                                   needsYou, source, sortOrder, notes,
+                                   archivedAt, pingedAt, pingedBy, pingAckAt}
+     cards/<id>/comments/<auto>   {author, body, at}
+
+   WHY COMMENTS ARE A SUBCOLLECTION AND NOT AN ARRAY. The store is
+   last-writer-wins with no transactions, and an array field "replaces that
+   field wholesale" on write. So two writers commenting on one card in the
+   same moment would each write the whole array, and one comment would vanish
+   with no error anywhere. A subcollection gives every comment its own
+   document under its own minted id, so concurrent comments cannot collide at
+   all. This is why the board needs no write-sequencing scheme: the shape
+   removes the race instead of managing it.
+
+   THE SAME REASONING GOVERNS CARD EDITS. Every write below is a field-scoped
+   update(), never a set(). update() merges per field, so two writers touching
+   different fields of one card both land. Only a genuine same-field clash
+   resolves last-writer-wins, which for a status or a priority is the right
+   answer anyway.
+
+   AND IT RULES ONE THING OUT: no counters. The contract says plainly not to
+   build them from read-modify-update, because a retried write can apply
+   twice. So there is no comment count on a card face. The count lives
+   nowhere, and the open card is always authoritative.
+
+   Lanes and columns are constants rather than collections: the pilot's are
+   fixed by the brief, and a constant is one edit to change. Promote them to a
+   collection only when somebody needs to add one without a republish.
+   ──────────────────────────────────────────────────────────────── */
+
+/* The one per-instance value, filled by the add-on's setup question.
+   Comments and pings written from this page are signed with it, so anyone
+   reading a thread can tell a person's words from an agent's. */
+const ME = "{{ownerName}}";
+
+/* Lanes live in the database, not here, so they can be added and retired:
+   a lane for whatever he is in the middle of, gone again when it is done.
+   lanes/<id> = {label, colour, sortOrder, archivedAt?}, and a card's `lane`
+   is that id — which is why an added lane gets a readable slug for its id and
+   not a minted one. A box filing a card has to be able to write "money".
+
+   Archiving a lane is ONE field write on ONE document, and it does not touch
+   the cards. The tempting alternative — archive the lane, then stamp
+   archivedAt on each of its cards — is N writes on a store with no
+   transactions, so a failure halfway leaves the board half-archived with no
+   way to tell which half; and restoring the lane could not then tell a card he
+   had archived by hand from one the lane took with it. Instead a card whose
+   lane is archived is simply off the board and listed under its lane in the
+   archive, and the lane coming back brings every card back exactly as it was. */
+const PALETTE = ["#2e7d5b","#3f6fa8","#8a5a2b","#6a4b8f","#2f7f8f","#a8513f","#7a6a2b","#8f4b6a"];
+const COLUMNS = [
+  { id:"todo",     label:"To do" },
+  { id:"doing",    label:"In progress" },
+  { id:"blocked",  label:"Blocked" },
+  { id:"done",     label:"Done" },
+];
+/* The board's real vocabulary, read off the live cards — NOT invented. It was
+   invented once: this list said low/normal/high/critical, and the live board
+   has never held a single "normal" or "critical" card while 20 of 42 were
+   "medium". A medium card opened in the edit form matched no option, so the
+   browser selected the first one and Save wrote priority:"low". Editing a card
+   silently downgraded it. Check this against the data before changing it. */
+const PRIORITIES = ["low","medium","high"];
+const PRIORITY_LABEL = { low:"Low", medium:"Mid", high:"High" };   // the labels shown on a card
+
+const state = {
+  lane: "", cards: [], lanes: [], status:"loading", flagOnly:false,
+  prio: new Set(),         // empty = every urgency; his High / Mid / Low
+  err:"", writeErr:"", stale:false, lanePicked:false,
+  view:"board",            // "board" | "archive"
+  openId:null, editing:false, adding:false, managing:false,
+  comments:[], cmtStatus:"idle", confirmDelete:null, confirmLane:null,
+  /* A refusal is not a failed write. "That lane still holds cards" never
+     reached the database, so it must not appear on the board under "Not
+     saved." — it belongs to the dialog that raised it, and dies with it. */
+  laneErr:"",
+};
+
+let db = null;
+let unsubComments = null;
+/* Documents mid-write, keyed "collection/id" so a lane and a card with the
+   same id cannot block one another. */
+const pending = new Set();
+const busy = (id, coll) => pending.has((coll || "cards") + "/" + id);
+
+const $ = (id) => document.getElementById(id);
+const laneOf = (id) => state.lanes.find(l => l.id === id) || null;
+const colOf  = (id) => COLUMNS.find(c => c.id === id) || null;
+const say = (m) => { $("live").textContent = m; };
+const now = () => new Date().toISOString();
+
+/* Lanes in nav order. A lane with no sortOrder sorts by label rather than
+   landing at the front, so a lane added by a box that forgot the field does
+   not jump the queue. */
+const lanes = () => state.lanes.filter(l => !l.archivedAt)
+  .sort((a,b) => (a.sortOrder ?? 1e9) - (b.sortOrder ?? 1e9) ||
+                 String(a.label||a.id).localeCompare(String(b.label||b.id)));
+const archivedLanes = () => state.lanes.filter(l => !!l.archivedAt)
+  .sort((a,b) => String(a.label||a.id).localeCompare(String(b.label||b.id)));
+const laneIds = () => new Set(lanes().map(l => l.id));
+
+/* Archived cards are gone from the board, its counts and its summary — but
+   never deleted by that act. Everything below filters through here.
+
+   A card is on the board only if neither it nor its lane is archived. That one
+   sentence is the whole lane-archiving mechanism. */
+const live = () => { const ok = laneIds(); return state.cards.filter(c => !c.archivedAt && ok.has(c.lane)); };
+const archived = () => state.cards.filter(c => !!c.archivedAt);
+
+/* Cards that are not archived and not on the board: their lane is archived, or
+   — if a box wrote a lane id that no lane has — it does not exist at all. The
+   second kind is a fault, so it is shown and counted rather than left to be
+   silently invisible. */
+const parked  = () => { const all = new Set(state.lanes.map(l => l.id));
+  const ok = laneIds();
+  return state.cards.filter(c => !c.archivedAt && !ok.has(c.lane) && all.has(c.lane)); };
+const orphans = () => { const all = new Set(state.lanes.map(l => l.id));
+  return state.cards.filter(c => !c.archivedAt && !all.has(c.lane)); };
+
+/* The board's two view filters, in one place so the lane counts and the
+   columns can never disagree about what is showing. */
+function visible(list){
+  let out = list;
+  if (state.flagOnly) out = out.filter(c => c.needsYou);
+  if (state.prio.size) out = out.filter(c => state.prio.has(String(c.priority || "")));
+  return out;
+}
+const filtering = () => state.flagOnly || state.prio.size > 0;
+
+/* A ping is outstanding until a box acknowledges it by writing pingAckAt at or
+   after the ping. Comparing the two, rather than clearing pingedAt, means a
+   box that acknowledges while a second ping lands cannot silently swallow it,
+   and the board can still show when the last ping was. */
+const pingOpen = (c) => !!c.pingedAt && !(c.pingAckAt && c.pingAckAt >= c.pingedAt);
+
+/* The owner picker is built from the box ids actually present in the data,
+   never from a hardcoded roster. The log-file registry and the card
+   vocabulary drift apart in practice (one register says "some-agent", the
+   board holds "someagent"), so a picker built from a roster would offer ids
+   that do not match the board and quietly split one owner's work across two
+   near-identical ids. Built from the data, it cannot drift from the data. */
+function ownerOptions(current){
+  const set = new Set(state.cards.map(c => c.owner).filter(Boolean).map(String));
+  if (current) set.add(String(current));
+  return Array.from(set).sort((a,b) => a.localeCompare(b));
+}
+
+/* Which lane to open on. Lanes fill up unevenly — the first load of the pilot
+   put all seven cards in one lane and opened on an empty one, which reads as a
+   broken board. Chosen once, from the first batch of cards, and never again:
+   re-choosing would yank the lane out from under whoever is reading it. */
+function openingLane(){
+  const score = (id) => {
+    const open = live().filter(c => c.lane === id && c.column !== "done");
+    return [open.filter(c => c.needsYou).length, open.length];
+  };
+  const best = lanes().slice().sort((a, b) => {
+    const A = score(a.id), B = score(b.id);
+    return (B[0] - A[0]) || (B[1] - A[1]);
+  })[0];
+  return best && score(best.id)[1] ? best.id
+       : (lanes()[0] ? lanes()[0].id : state.lane);
+}
+
+/* theme: device setting by default, the viewer's pick overrides */
+(function theme(){
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch {}
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  $("theme").addEventListener("click", () => {
+    const cur = document.documentElement.dataset.theme
+      || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+    say("Theme: " + next);
+  });
+})();
+
+$("flagOnly").addEventListener("click", (e) => {
+  state.flagOnly = !state.flagOnly;
+  e.currentTarget.setAttribute("aria-pressed", String(state.flagOnly));
+  render();
+  say(state.flagOnly ? "Showing only cards that need you" : "Showing all cards");
+});
+$("archBtn").addEventListener("click", (e) => {
+  state.view = state.view === "archive" ? "board" : "archive";
+  state.confirmDelete = null;
+  e.currentTarget.setAttribute("aria-pressed", String(state.view === "archive"));
+  render();
+  say(state.view === "archive" ? "Archive" : "Board");
+});
+$("add").addEventListener("click", () => openAdd());
+$("lanesBtn").addEventListener("click", () => openLanes());
+
+/* ── banner ── */
+function renderBanner(){
+  const b = $("banner");
+  b.textContent = "";
+  if (state.status !== "ready"){
+    const s = document.createElement("span");
+    s.className = "say";
+    s.textContent = state.status === "loading" ? "Reading the board…" : "";
+    b.append(s);
+    return;
+  }
+  const all   = live();
+  const open  = all.filter(c => c.column !== "done");
+  const needs = open.filter(c => c.needsYou);
+  const pings = open.filter(pingOpen);
+  const done  = all.filter(c => c.column === "done");
+
+  const stat = (n, label, cls) => {
+    const d = document.createElement("div");
+    d.className = "stat" + (cls ? " " + cls : "");
+    const v = document.createElement("b"); v.textContent = String(n);
+    const t = document.createElement("span"); t.textContent = label;
+    d.append(v, t); return d;
+  };
+  b.append(stat(open.length, "open"));
+  if (needs.length) b.append(stat(needs.length, "need you", "hot"));
+  if (pings.length) b.append(stat(pings.length, "pinged", "warm"));
+  b.append(stat(done.length, "done"));
+  if (archived().length) b.append(stat(archived().length, "archived"));
+  // Cards held off the board by an archived lane, and cards whose lane does
+  // not exist. Both are invisible on the board, so both are counted here.
+  if (parked().length)  b.append(stat(parked().length, "in a closed lane"));
+  if (orphans().length) b.append(stat(orphans().length, "no lane", "hot"));
+
+  // One plain line. What is waiting on him comes first, because that is the
+  // only part of this board he cannot hand to a box.
+  const bits = [];
+  if (needs.length){
+    const lanes = Array.from(new Set(needs.map(c => (laneOf(c.lane)||{}).label).filter(Boolean)));
+    bits.push(needs.length === 1
+      ? "One card needs you, in " + lanes[0] + "."
+      : needs.length + " cards need you — " + lanes.join(", ") + ".");
+  }
+  if (pings.length){
+    const who = Array.from(new Set(pings.map(c => c.owner).filter(Boolean)));
+    bits.push(who.length ? "Waiting on " + who.join(", ") + "." : "Pings are unanswered.");
+  }
+  const blocked = open.filter(c => c.column === "blocked");
+  bits.push(blocked.length ? blocked.length + " blocked." : "Nothing blocked.");
+  const busiest = lanes()
+    .map(l => [l, open.filter(c => c.lane === l.id).length])
+    .sort((x,y) => y[1] - x[1])[0];
+  if (busiest && busiest[1]) bits.push("Most open: " + busiest[0].label + " (" + busiest[1] + ").");
+
+  const line = document.createElement("span");
+  line.className = "say";
+  line.textContent = bits.join(" ") + (state.stale ? " Showing a saved copy — may be out of date." : "");
+  b.append(line);
+}
+
+/* ── lanes ── */
+function renderLanes(){
+  const nav = $("lanes");
+  nav.textContent = "";
+  nav.hidden = state.view === "archive";
+  if (nav.hidden) return;
+  for (const lane of lanes()){
+    const mine  = visible(live().filter(c => c.lane === lane.id));
+    const needs = mine.filter(c => c.needsYou && c.column !== "done").length;
+    const b = document.createElement("button");
+    b.className = "lane-btn";
+    b.type = "button";
+    b.setAttribute("aria-current", String(lane.id === state.lane));
+    const dot = document.createElement("span");
+    dot.className = "dot"; dot.style.background = lane.colour;
+    const name = document.createElement("span"); name.textContent = lane.label;
+    const n = document.createElement("span"); n.className = "count";
+    n.textContent = String(mine.filter(c => c.column !== "done").length);
+    b.append(dot, name, n);
+    if (needs){
+      const pip = document.createElement("span");
+      pip.className = "needs-pip"; pip.textContent = String(needs);
+      pip.title = needs + " card(s) need you";
+      b.append(pip);
+    }
+    b.addEventListener("click", () => {
+      state.lane = lane.id; state.lanePicked = true;   // their choice stands
+      render(); say(lane.label + " board");
+    });
+    nav.append(b);
+  }
+
+  if (!lanes().length){
+    const e = document.createElement("span");
+    e.className = "say";
+    e.textContent = state.status === "ready"
+      ? "No lanes yet. Add one to start filing cards."
+      : "";
+    nav.append(e);
+  }
+
+  nav.append(renderFilters());
+}
+
+/* His urgency filter. Independent toggles rather than one picker, because
+   "High and Mid, not Low" is the question he actually asks of a board this
+   size, and none selected means everything — so the board never starts out
+   hiding cards from him. The values are the board's own (low/medium/high);
+   the labels are his (Low/Mid/High). */
+function renderFilters(){
+  const wrap = document.createElement("div");
+  wrap.className = "filters";
+  const lbl = document.createElement("span");
+  lbl.className = "flabel"; lbl.id = "urgLabel"; lbl.textContent = "Urgency";
+  wrap.append(lbl);
+
+  const group = document.createElement("div");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-labelledby", "urgLabel");
+  group.style.display = "flex"; group.style.gap = "6px";
+
+  for (const key of ["high","medium","low"]){
+    const on = state.prio.has(key);
+    const c = document.createElement("button");
+    c.className = "chip" + (key === "high" ? " c-high" : "");
+    c.type = "button";
+    c.textContent = PRIORITY_LABEL[key];
+    c.setAttribute("aria-pressed", String(on));
+    const n = live().filter(x => String(x.priority||"") === key && x.column !== "done").length;
+    // The visible text is "High"; the accessible name has to start with it.
+    c.setAttribute("aria-label", PRIORITY_LABEL[key] + " urgency — " + n + " open");
+    c.addEventListener("click", () => {
+      if (state.prio.has(key)) state.prio.delete(key); else state.prio.add(key);
+      render();
+      say(state.prio.size
+        ? "Showing " + Array.from(state.prio).map(k => PRIORITY_LABEL[k]).join(", ")
+        : "Showing every urgency");
+    });
+    group.append(c);
+  }
+  wrap.append(group);
+
+  if (state.prio.size){
+    const clr = document.createElement("button");
+    clr.className = "chip"; clr.type = "button"; clr.textContent = "Clear";
+    clr.addEventListener("click", () => { state.prio.clear(); render(); say("Showing every urgency"); });
+    wrap.append(clr);
+  }
+  return wrap;
+}
+
+/* ── one card ── */
+function cardEl(c){
+  const el = document.createElement("article");
+  el.className = "card" + (c.needsYou ? " flagged" : "");
+  el.style.setProperty("--lane", (laneOf(c.lane)||{}).colour || "");
+  el.draggable = true;
+  el.dataset.id = c.id;
+
+  const t = document.createElement("button");
+  t.type = "button"; t.className = "t";
+  t.textContent = c.title || "(untitled)";
+  // No title attribute. It won the accessible-name computation here, so every
+  // card's open button announced itself as "Open details" — four identical
+  // buttons, the "click here" antipattern. The card's own title is the right
+  // name, and hover already underlines to show it is clickable.
+  t.addEventListener("click", () => openDetail(c.id));
+  el.append(t);
+
+  if (c.notes){
+    const ex = document.createElement("p");
+    ex.className = "ex"; ex.textContent = String(c.notes);
+    el.append(ex);
+  }
+
+  const meta = document.createElement("div"); meta.className = "meta";
+  if (c.needsYou){
+    const y = document.createElement("span"); y.className = "tag you"; y.textContent = "needs you";
+    meta.append(y);
+  }
+  if (pingOpen(c)){
+    const p = document.createElement("span"); p.className = "tag ping";
+    p.textContent = "pinged"; p.title = "Pinged " + fmt(c.pingedAt) + ", not picked up yet";
+    meta.append(p);
+  }
+  if (c.owner){
+    const o = document.createElement("span"); o.className = "tag"; o.textContent = c.owner;
+    meta.append(o);
+  }
+  if (c.priority){
+    const p = document.createElement("span");
+    p.className = "tag" + (c.priority === "high" ? " p-high" : "");
+    p.textContent = PRIORITY_LABEL[c.priority] || String(c.priority);
+    meta.append(p);
+  }
+  if (c.source) meta.append(sourceEl(String(c.source)));
+  if (meta.childNodes.length) el.append(meta);
+
+  // Buttons as well as dragging: touch, keyboard and screen readers all need a way.
+  const i = COLUMNS.findIndex(k => k.id === c.column);
+  const moves = document.createElement("div"); moves.className = "moves";
+  for (const [label, delta, title] of [["←",-1,"Move left"],["→",1,"Move right"]]){
+    const target = COLUMNS[i+delta];
+    const b = document.createElement("button");
+    b.className = "mv"; b.type = "button"; b.textContent = label;
+    b.title = title + " (" + (target ? target.label : "—") + ")";
+    b.setAttribute("aria-label", title + ": " + (c.title||"card"));
+    b.disabled = !target || busy(c.id);
+    if (target){
+      b.addEventListener("click", () => patch(c, { column: target.id },
+        (card) => (card.title||"Card") + " moved to " + target.label));
+    }
+    moves.append(b);
+  }
+  if (busy(c.id)){
+    const s = document.createElement("span"); s.className = "saving"; s.textContent = "saving…";
+    moves.append(s);
+  }
+  el.append(moves);
+
+  el.addEventListener("dragstart", (ev) => {
+    ev.dataTransfer.setData("text/plain", c.id);
+    ev.dataTransfer.effectAllowed = "move";
+    el.classList.add("dragging");
+  });
+  el.addEventListener("dragend", () => el.classList.remove("dragging"));
+  return el;
+}
+
+/* Shared data is never markup, and only https ever becomes a link. */
+function sourceEl(s){
+  if (/^https:\/\//.test(s)){
+    const a = document.createElement("a");
+    a.className = "src"; a.href = s; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = "source"; a.title = s;
+    return a;
+  }
+  const sp = document.createElement("span");
+  sp.className = "src"; sp.textContent = s; sp.title = s;
+  return sp;
+}
+
+function fmt(iso){
+  if (!iso) return "";
+  const d = new Date(String(iso));
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString(undefined, { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" });
+}
+
+/* ── board ── */
+function render(){
+  renderBanner();
+  renderLanes();
+  const main = $("main");
+  main.textContent = "";
+  $("add").disabled = state.status !== "ready";
+  $("lanesBtn").disabled = state.status !== "ready";
+
+  if (state.status === "signedout"){
+    main.append(note("Sign in to see the board.",
+      "This page keeps its cards in a shared database, so it needs to know who you are."));
+    return;
+  }
+  if (state.status === "error"){
+    const n = note("The board could not load.", state.err || "Try again in a moment.");
+    n.classList.add("err"); main.append(n); return;
+  }
+  if (state.writeErr){
+    const n = note("Not saved.", state.writeErr);
+    n.classList.add("err");
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "dismiss"; x.textContent = "Dismiss";
+    x.addEventListener("click", () => { state.writeErr = ""; render(); });
+    n.append(document.createTextNode(" "), x);
+    main.append(n);
+  }
+
+  if (state.view === "archive"){ renderArchive(main); return; }
+
+  const cols = document.createElement("div"); cols.className = "cols";
+  for (const col of COLUMNS){
+    const wrap = document.createElement("section");
+    wrap.className = "col"; wrap.dataset.col = col.id;
+    const h = document.createElement("h2");
+    const nm = document.createElement("span"); nm.textContent = col.label;
+    const n  = document.createElement("span"); n.className = "n";
+    h.append(nm, n); wrap.append(h);
+
+    if (state.status === "loading"){
+      for (let k=0;k<2;k++){ const s=document.createElement("div"); s.className="skel"; wrap.append(s); }
+      n.textContent = "";
+    } else {
+      let list = visible(live().filter(c => c.lane === state.lane && c.column === col.id));
+      list.sort((a,b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+                         String(a.title||"").localeCompare(String(b.title||"")));
+      n.textContent = String(list.length);
+      if (!list.length){
+        wrap.classList.add("is-empty");
+        const e = document.createElement("p"); e.className = "empty";
+        e.textContent = filtering() ? "nothing matching" : "nothing here";
+        wrap.append(e);
+      }
+      for (const c of list) wrap.append(cardEl(c));
+    }
+
+    wrap.addEventListener("dragover", (ev) => { ev.preventDefault(); wrap.classList.add("drop"); });
+    wrap.addEventListener("dragleave", () => wrap.classList.remove("drop"));
+    wrap.addEventListener("drop", (ev) => {
+      ev.preventDefault(); wrap.classList.remove("drop");
+      const id = ev.dataTransfer.getData("text/plain");
+      const c = state.cards.find(x => x.id === id);
+      if (c && c.column !== col.id){
+        patch(c, { column: col.id }, (card) => (card.title||"Card") + " moved to " + col.label);
+      }
+    });
+    cols.append(wrap);
+  }
+  main.append(cols);
+
+  if (state.status !== "ready"){
+    /* nothing more to say while loading */
+  } else if (!lanes().length){
+    main.append(note("There are no lanes.",
+      state.cards.length
+        ? "Every card is filed under a lane, and none of this board's lanes are open. Use Lanes to add one or bring one back."
+        : "Add a lane first, then cards can be filed under it."));
+  } else if (!live().length){
+    main.append(note("The board is empty.",
+      (archived().length || parked().length)
+        ? "Everything here is off the board. Open Archive to bring a card or a lane back, or add a new card."
+        : "Nothing has been filed yet. Add a card, or let Claude file one from a session."));
+  } else if (!visible(live().filter(c => c.lane === state.lane)).length){
+    // Four empty columns on a board that holds cards is a board that looks
+    // broken. Say where the cards actually are — and, if a filter is doing
+    // the hiding, say that instead, because that is the one he can undo.
+    const laneLabel = (laneOf(state.lane)||{}).label || state.lane;
+    if (filtering() && live().some(c => c.lane === state.lane)){
+      main.append(note("Nothing in " + laneLabel + " matches the filter.",
+        live().filter(c => c.lane === state.lane).length + " card(s) are hidden by it."));
+    } else {
+      const busy = lanes().filter(l => visible(live()).some(c => c.lane === l.id));
+      main.append(note("Nothing in " + laneLabel + " yet.",
+        busy.length
+          ? "Cards are filed under " + busy.map(l => l.label).join(", ") + "."
+          : "Add a card, or let Claude file one from a session."));
+    }
+  }
+}
+
+/* ── archive view ── */
+function renderArchive(main){
+  const rows = archived().sort((a,b) => String(b.archivedAt).localeCompare(String(a.archivedAt)));
+  const h = document.createElement("h4");
+  h.style.borderTop = "0"; h.style.paddingTop = "0"; h.style.marginTop = "0";
+  h.textContent = "Archived — " + rows.length + " card" + (rows.length === 1 ? "" : "s");
+  main.append(h);
+  if (!rows.length){
+    main.append(note("No archived cards.",
+      "Archiving takes a card off the board and keeps it here. Deleting for good is only possible from this view."));
+  }
+  const list = document.createElement("div"); list.className = "arch";
+  for (const c of rows){
+    const r = document.createElement("div"); r.className = "arow";
+    const t = document.createElement("div"); t.className = "at";
+    const strong = document.createElement("div"); strong.textContent = c.title || "(untitled)";
+    const w = document.createElement("div"); w.className = "aw";
+    w.textContent = [(laneOf(c.lane)||{}).label, c.owner, "archived " + fmt(c.archivedAt)]
+      .filter(Boolean).join(" · ");
+    t.append(strong, w);
+    r.append(t);
+
+    const open = document.createElement("button");
+    open.className = "btn"; open.type = "button"; open.textContent = "Details";
+    open.addEventListener("click", () => openDetail(c.id));
+    r.append(open);
+
+    const res = document.createElement("button");
+    res.className = "btn"; res.type = "button"; res.textContent = "Restore";
+    res.disabled = busy(c.id);
+    res.addEventListener("click", () => patch(c, { archivedAt: null },
+      (card) => (card.title||"Card") + " restored to the board"));
+    r.append(res);
+
+    // Two steps, in the button itself. A hard delete is the one action here
+    // with no way back, so it never happens on a single click.
+    const del = document.createElement("button");
+    del.className = "btn danger"; del.type = "button";
+    del.disabled = busy(c.id);
+    if (state.confirmDelete === c.id){
+      del.textContent = "Delete for good?";
+      del.addEventListener("click", () => hardDelete(c));
+      const no = document.createElement("button");
+      no.className = "btn"; no.type = "button"; no.textContent = "Keep";
+      no.addEventListener("click", () => { state.confirmDelete = null; render(); });
+      r.append(del, no);
+    } else {
+      del.textContent = "Delete";
+      del.addEventListener("click", () => {
+        state.confirmDelete = c.id; render();
+        say("Confirm to delete " + (c.title||"this card") + " for good. This cannot be undone.");
+      });
+      r.append(del);
+    }
+    list.append(r);
+  }
+  if (rows.length) main.append(list);
+  renderOffBoard(main);
+}
+
+/* Cards that are neither on the board nor archived. Two ways that happens, and
+   they are not the same thing: a closed lane (ordinary, reversible, his doing)
+   and a lane id that matches no lane (a fault, almost certainly a box writing
+   a slug that does not exist). Both are listed, because a card that is in the
+   database and on no screen is the failure mode this view exists to prevent. */
+function renderOffBoard(main){
+  for (const l of archivedLanes()){
+    const held = state.cards.filter(c => c.lane === l.id && !c.archivedAt);
+    if (!held.length) continue;
+    const h = document.createElement("h4");
+    h.textContent = (l.label || l.id) + " (closed lane) — " + held.length
+      + " card" + (held.length === 1 ? "" : "s");
+    main.append(h);
+    const why = document.createElement("p"); why.className = "say";
+    why.textContent = "Held here because the lane is closed, not because they were archived. "
+      + "Bring the lane back from Lanes and every one of them returns to where it was.";
+    main.append(why);
+    main.append(simpleRows(held));
+  }
+
+  const orph = orphans();
+  if (orph.length){
+    const h = document.createElement("h4");
+    h.textContent = "No such lane — " + orph.length + " card" + (orph.length === 1 ? "" : "s");
+    main.append(h);
+    const n = note("These cards name a lane that does not exist.",
+      "Something wrote a lane id with no lane behind it. They are not on the board and not in any "
+      + "count. Open one and set its lane to put it back.");
+    n.classList.add("err");
+    main.append(n);
+    main.append(simpleRows(orph));
+  }
+}
+
+function simpleRows(cards){
+  const list = document.createElement("div"); list.className = "arch";
+  for (const c of cards.slice().sort((a,b) => String(a.title||"").localeCompare(String(b.title||"")))){
+    const r = document.createElement("div"); r.className = "arow";
+    const t = document.createElement("div"); t.className = "at";
+    const strong = document.createElement("div"); strong.textContent = c.title || "(untitled)";
+    const w = document.createElement("div"); w.className = "aw";
+    w.textContent = [c.lane, c.owner, (colOf(c.column)||{}).label].filter(Boolean).join(" · ");
+    t.append(strong, w);
+    const open = document.createElement("button");
+    open.className = "btn"; open.type = "button"; open.textContent = "Details";
+    open.addEventListener("click", () => openDetail(c.id));
+    r.append(t, open);
+    list.append(r);
+  }
+  return list;
+}
+
+function note(title, body){
+  const d = document.createElement("div"); d.className = "note";
+  const s = document.createElement("strong"); s.textContent = title;
+  d.append(s, document.createTextNode(" " + body));
+  return d;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   WRITES. Every one is a field-scoped update() on one card, or a fresh
+   document. Never a set() over an existing card: that would replace
+   fields another box had just written.
+   ════════════════════════════════════════════════════════════════ */
+
+/* One card, some fields. `null` in the patch removes that field, which is how
+   un-archiving works: the store takes {"__delete__": true} for a removal, and
+   a field that is absent is the same as never archived. */
+async function patch(card, fields, message, coll){
+  const key = (coll || "cards") + "/" + card.id;
+  if (!db || pending.has(key)) return false;
+  const before = {};
+  const wire = {};
+  for (const k of Object.keys(fields)){
+    before[k] = card[k];
+    if (fields[k] === null){ wire[k] = { "__delete__": true }; delete card[k]; }
+    else { wire[k] = fields[k]; card[k] = fields[k]; }
+  }
+  pending.add(key);
+  render(); renderDialog();
+  try {
+    await db.doc(key).update(wire);
+    if (message) say(message(card));
+    return true;
+  } catch (e){
+    for (const k of Object.keys(before)){                 // put it all back
+      if (before[k] === undefined) delete card[k]; else card[k] = before[k];
+    }
+    // Visibly, not only to a screen reader. A card that snaps back with no
+    // explanation is how the private tracker lost an afternoon's work.
+    state.writeErr = writeMessage(e, coll === "lanes" ? "lane" : "card");
+    say("That change did not save. The " + (coll === "lanes" ? "lane" : "card") + " is back as it was.");
+    return false;
+  } finally {
+    pending.delete(key);
+    render(); renderDialog();
+  }
+}
+
+function writeMessage(e, what){
+  what = what || "card";
+  const code = e && e.code;
+  return code === "invalid_argument"   ? "That change was refused — the " + what + " may be gone, or this board may be read-only for you."
+       : code === "quota_exceeded"     ? "The board's database is full. Delete some archived cards and try again."
+       : code === "resource_exhausted" ? "Too many writes at once. Wait a moment and try again."
+       : "That change did not save. Nothing was altered.";
+}
+
+async function addCard(data){
+  if (!db) return false;
+  // A fresh ref mints its own id, which is the retriable-create idiom: a retry
+  // with the same ref can only ever leave one document.
+  const ref = db.collection("cards").doc();
+  // Sparse sortOrder, never rebalanced. Rebalancing is read-modify-write
+  // across many documents, which is the one thing last-writer-wins punishes.
+  const peers = state.cards.filter(c => c.lane === data.lane && c.column === data.column);
+  const top = peers.reduce((m,c) => Math.max(m, Number(c.sortOrder) || 0), 0);
+  const body = Object.assign({}, data, { sortOrder: top + 10 });
+  try {
+    await ref.set(body);
+    say((body.title || "Card") + " added to " + (laneOf(body.lane)||{}).label);
+    return true;
+  } catch (e){
+    state.writeErr = writeMessage(e);
+    render();
+    return false;
+  }
+}
+
+async function hardDelete(card){
+  if (!db || busy(card.id)) return;
+  pending.add("cards/" + card.id);
+  state.confirmDelete = null;
+  render();
+  try {
+    // Comments live in a subcollection, and the contract is explicit that
+    // deleting a document does NOT delete what is nested under it. Clear the
+    // thread FIRST: if the card goes and this fails, the comments become
+    // unreachable rows counting against the database's document cap forever.
+    try {
+      const snap = await db.collection("cards/" + card.id + "/comments").get();
+      for (const d of snap.docs){
+        await db.doc("cards/" + card.id + "/comments/" + d.id).delete();
+      }
+    } catch { /* fall through: a card nobody can reach is worse than an orphan thread */ }
+    await db.doc("cards/" + card.id).delete();
+    say((card.title||"Card") + " deleted for good");
+    if (state.openId === card.id) closeDialog();
+  } catch (e){
+    state.writeErr = writeMessage(e);
+  } finally {
+    pending.delete("cards/" + card.id);
+    render();
+  }
+}
+
+/* ── lanes ──────────────────────────────────────────────────────────────
+   Four one-document writes. None of them touches a card. */
+
+/* A readable id, derived from the label, because a card's `lane` IS this id
+   and a box filing a card has to be able to write it from the log. A minted
+   id would be correct and useless. Suffixed on collision — including against
+   an archived lane, whose id is still spoken for by its cards. */
+function laneId(label){
+  const base = String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "").slice(0, 32) || "lane";
+  const taken = new Set(state.lanes.map(l => l.id));
+  if (!taken.has(base)) return base;
+  for (let i = 2; i < 200; i++) if (!taken.has(base + "-" + i)) return base + "-" + i;
+  return base + "-" + Date.now();
+}
+
+async function addLane(label){
+  if (!db) return false;
+  const t = String(label).trim();
+  if (!t) return false;
+  const id = laneId(t);
+  // The first unused colour, so two lanes side by side are never the same.
+  const used = new Set(state.lanes.map(l => l.colour));
+  const colour = PALETTE.find(c => !used.has(c)) || PALETTE[state.lanes.length % PALETTE.length];
+  const top = state.lanes.reduce((m,l) => Math.max(m, Number(l.sortOrder) || 0), 0);
+  try {
+    // set() on a fresh id, which the collision check above guarantees. An
+    // update() would be refused: the document does not exist yet.
+    await db.doc("lanes/" + id).set({ label: t, colour, sortOrder: top + 10 });
+    say(t + " lane added");
+    return true;
+  } catch (e){
+    state.writeErr = writeMessage(e, "lane");
+    render(); renderDialog();
+    return false;
+  }
+}
+
+const archiveLane = (lane) => patch(lane, { archivedAt: now() },
+  (l) => (l.label || "Lane") + " closed — its cards are in the archive", "lanes");
+const restoreLane = (lane) => patch(lane, { archivedAt: null },
+  (l) => (l.label || "Lane") + " is back on the board, with its cards", "lanes");
+const renameLane  = (lane, label) => patch(lane, { label: String(label).trim() },
+  (l) => "Lane renamed to " + l.label, "lanes");
+
+/* Hard delete, and only for a lane nothing points at. A lane still holding
+   cards would leave them with a lane id that no longer resolves — off the
+   board, out of every count, and findable only by the orphan line in the
+   banner. Deleting its cards along with it instead would be a bulk delete
+   with no undo on a store with no transactions. So: empty it first. */
+async function deleteLane(lane){
+  if (!db || busy(lane.id, "lanes")) return;
+  const held = state.cards.filter(c => c.lane === lane.id).length;
+  if (held){
+    state.laneErr = "That lane still holds " + held + " card(s). Delete those for good first, "
+      + "or bring the lane back and move them — a lane deleted out from under its cards would "
+      + "leave them with nowhere to live.";
+    render(); renderDialog();
+    return;
+  }
+  pending.add("lanes/" + lane.id);
+  render(); renderDialog();
+  try {
+    await db.doc("lanes/" + lane.id).delete();
+    state.confirmLane = null;
+    say((lane.label || "Lane") + " deleted for good");
+  } catch (e){
+    state.writeErr = writeMessage(e, "lane");
+  } finally {
+    pending.delete("lanes/" + lane.id);
+    render(); renderDialog();
+  }
+}
+
+/* A page cannot wake a session — nothing in a browser can. So a ping is a
+   durable mark plus a line in the thread: pingedAt for the board face, a
+   comment for the record, and pingAckAt left for the agent to write when it
+   picks the ping up. Each agent reads its open and pinged cards at session
+   start. The acknowledgement is the part worth having — without it a sweep
+   keeps re-reporting a ping somebody already has in hand. */
+async function ping(card){
+  const owner = card.owner;
+  const ok = await patch(card, { pingedAt: now(), pingedBy: ME, pingAckAt: null },
+    (c) => "Pinged " + (owner || "the owner") + " about " + (c.title || "this card"));
+  if (ok) await addComment(card.id, "Pinged " + (owner || "the owner") + " about this.");
+}
+
+async function addComment(cardId, body){
+  if (!db || !String(body).trim()) return false;
+  try {
+    await db.collection("cards/" + cardId + "/comments").doc().set({
+      author: ME, body: String(body).trim(), at: now(),
+    });
+    say("Comment added");
+    return true;
+  } catch (e){
+    state.writeErr = writeMessage(e);
+    render();
+    return false;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DETAIL DIALOG
+   ════════════════════════════════════════════════════════════════ */
+
+function openDetail(id){
+  state.openId = id; state.editing = false; state.adding = false;
+  subscribeComments(id);
+  renderDialog();
+  const d = $("dlg");
+  if (!d.open) d.showModal();
+}
+function openLanes(){
+  state.openId = null; state.adding = false; state.editing = false;
+  state.managing = true; state.confirmLane = null; state.laneErr = "";
+  stopComments();
+  renderDialog();
+  const d = $("dlg");
+  if (!d.open) d.showModal();
+}
+function openAdd(){
+  state.openId = null; state.adding = true; state.editing = false;
+  state.managing = false;
+  stopComments();
+  renderDialog();
+  const d = $("dlg");
+  if (!d.open) d.showModal();
+}
+function closeDialog(){
+  const d = $("dlg");
+  if (d.open) d.close();            // the close handler clears the state
+  else { state.openId = null; state.editing = false; state.adding = false;
+         state.managing = false; stopComments(); }
+}
+$("dlg").addEventListener("close", () => {
+  state.openId = null; state.editing = false; state.adding = false;
+  state.managing = false;
+  state.confirmDelete = null; state.confirmLane = null; state.laneErr = "";
+  stopComments();
+  render();
+});
+// Clicking the backdrop closes it, the way every other dialog on the web does.
+$("dlg").addEventListener("click", (ev) => { if (ev.target === $("dlg")) closeDialog(); });
+
+/* Comments are subscribed only while a card is open: one listener at a time,
+   against a cap of 64 per view. Subscribing to all 27 threads to show a badge
+   would burn most of that budget for a number nobody asked for. */
+function subscribeComments(cardId){
+  stopComments();
+  state.comments = []; state.cmtStatus = "loading";
+  if (!db) { state.cmtStatus = "error"; return; }
+  unsubComments = db.collection("cards/" + cardId + "/comments").onSnapshot(
+    (snap) => {
+      state.comments = snap.docs.filter(d => d.exists)
+        .map(d => Object.assign({ id: d.id }, d.data() || {}))
+        .sort((a,b) => String(a.at||"").localeCompare(String(b.at||"")));
+      state.cmtStatus = "ready";
+      renderDialog();
+    },
+    () => { state.cmtStatus = "error"; renderDialog(); }
+  );
+}
+function stopComments(){
+  if (unsubComments){ try { unsubComments(); } catch {} unsubComments = null; }
+  state.comments = []; state.cmtStatus = "idle";
+}
+
+function field(label, node){
+  const l = document.createElement("label"); l.className = "f"; l.textContent = label;
+  const id = "f-" + Math.random().toString(36).slice(2,9);
+  node.id = id; l.htmlFor = id;
+  const w = document.createElement("div");
+  w.append(l, node);
+  return w;
+}
+/* A <select> whose current value is not among its options silently reports the
+   FIRST option instead, and a save then writes that first option over the real
+   value. That is not hypothetical here: it downgraded every "medium" card to
+   "low" until the list above was corrected. So any unrecognised current value
+   is carried in as its own option rather than dropped — a card written by a
+   box using a word this page has not been taught keeps that word. */
+function select(options, value){
+  const s = document.createElement("select"); s.className = "in";
+  const v = value == null ? "" : String(value);
+  const known = options.some(o => String(o.value) === v);
+  const all = (!known && v !== "") ? [{ value:v, label:v + " (kept as-is)" }].concat(options) : options;
+  for (const o of all){
+    const op = document.createElement("option");
+    op.value = o.value; op.textContent = o.label;
+    if (String(o.value) === v) op.selected = true;
+    s.append(op);
+  }
+  return s;
+}
+function input(value, placeholder){
+  const i = document.createElement("input");
+  i.className = "in"; i.type = "text"; i.value = value == null ? "" : String(value);
+  if (placeholder) i.placeholder = placeholder;
+  return i;
+}
+
+/* Everything lane-shaped in one place: add, rename, close, bring back, delete.
+   The lane nav stays pure navigation — a board where clicking a lane might
+   either switch to it or retire it is a board you stop trusting. */
+function renderLanesDialog(d){
+  d.textContent = "";
+  const box = document.createElement("div"); box.className = "dlg";
+
+  const hd = document.createElement("div"); hd.className = "dlg-hd";
+  const h3 = document.createElement("h3"); h3.id = "dlgTitle"; h3.textContent = "Lanes";
+  const x = document.createElement("button");
+  x.className = "x"; x.type = "button"; x.textContent = "✕";
+  x.setAttribute("aria-label", "Close");
+  x.addEventListener("click", closeDialog);
+  hd.append(h3, x);
+  box.append(hd);
+
+  const bd = document.createElement("div"); bd.className = "dlg-bd";
+
+  if (state.laneErr){
+    const n = note("Not possible.", state.laneErr);
+    n.classList.add("err"); bd.append(n);
+  }
+  if (state.writeErr){
+    const n = note("Not saved.", state.writeErr);
+    n.classList.add("err"); bd.append(n);
+  }
+
+  // add
+  const addRow = document.createElement("div"); addRow.className = "lrow";
+  const newLabel = input("", "New lane name, e.g. Christmas");
+  const addBtn = document.createElement("button");
+  addBtn.className = "btn primary"; addBtn.type = "button"; addBtn.textContent = "Add lane";
+  const doAdd = async () => {
+    const t = newLabel.value.trim();
+    if (!t){ newLabel.focus(); say("A lane needs a name."); return; }
+    addBtn.disabled = true;
+    const ok = await addLane(t);
+    addBtn.disabled = false;
+    if (ok){ newLabel.value = ""; renderDialog(); }
+  };
+  addBtn.addEventListener("click", doAdd);
+  newLabel.addEventListener("keydown", (ev) => { if (ev.key === "Enter"){ ev.preventDefault(); doAdd(); } });
+  addRow.append(newLabel, addBtn);
+  bd.append(field("Add a lane", addRow));
+
+  // open lanes
+  const h4a = document.createElement("h4");
+  h4a.textContent = "On the board — " + lanes().length;
+  bd.append(h4a);
+  for (const l of lanes()){
+    const row = document.createElement("div"); row.className = "lrow";
+    const dot = document.createElement("span");
+    dot.className = "dot"; dot.style.background = l.colour || "var(--ink-soft)";
+    const nameIn = input(l.label || l.id, "lane name");
+    nameIn.setAttribute("aria-label", "Name of the " + (l.label || l.id) + " lane");
+    const held = state.cards.filter(c => c.lane === l.id && !c.archivedAt).length;
+
+    const saveName = document.createElement("button");
+    saveName.className = "btn"; saveName.type = "button"; saveName.textContent = "Rename";
+    saveName.disabled = busy(l.id, "lanes");
+    saveName.addEventListener("click", async () => {
+      const t = nameIn.value.trim();
+      if (!t || t === (l.label || "")){ say("Nothing changed."); return; }
+      await renameLane(l, t);
+      renderDialog();
+    });
+
+    const arch = document.createElement("button");
+    arch.className = "btn"; arch.type = "button"; arch.textContent = "Close lane";
+    arch.disabled = busy(l.id, "lanes");
+    arch.setAttribute("aria-label", "Close lane " + (l.label || l.id)
+      + " — takes it and its " + held + " card(s) off the board, keeping both");
+    arch.addEventListener("click", async () => { await archiveLane(l); renderDialog(); });
+
+    const cnt = document.createElement("span");
+    cnt.className = "lcount"; cnt.textContent = held + " card" + (held === 1 ? "" : "s");
+
+    row.append(dot, nameIn, cnt, saveName, arch);
+    bd.append(row);
+  }
+  if (!lanes().length) bd.append(note("No lanes on the board.", "Add one above."));
+
+  // closed lanes
+  if (archivedLanes().length){
+    const h4b = document.createElement("h4");
+    h4b.textContent = "Closed — " + archivedLanes().length;
+    bd.append(h4b);
+    const why = document.createElement("p"); why.className = "say";
+    why.textContent = "A closed lane keeps its cards. Bringing it back puts every one of them "
+      + "exactly where it was.";
+    bd.append(why);
+    for (const l of archivedLanes()){
+      const row = document.createElement("div"); row.className = "lrow";
+      const dot = document.createElement("span");
+      dot.className = "dot"; dot.style.background = l.colour || "var(--ink-soft)";
+      const nm = document.createElement("span"); nm.className = "lmeta";
+      const held = state.cards.filter(c => c.lane === l.id).length;
+      nm.textContent = (l.label || l.id) + " · " + held + " card" + (held === 1 ? "" : "s")
+        + " · closed " + fmt(l.archivedAt);
+
+      const res = document.createElement("button");
+      res.className = "btn"; res.type = "button"; res.textContent = "Bring back";
+      res.disabled = busy(l.id, "lanes");
+      res.addEventListener("click", async () => { await restoreLane(l); renderDialog(); });
+
+      row.append(dot, nm, res);
+
+      const del = document.createElement("button");
+      del.className = "btn danger"; del.type = "button";
+      del.disabled = busy(l.id, "lanes");
+      if (held){
+        // Not disabled-and-silent: it says why, because a dead button with no
+        // reason is the thing he would come back and ask about.
+        del.textContent = "Delete";
+        del.setAttribute("aria-label", "Delete lane " + (l.label || l.id)
+          + " — not possible while it holds " + held + " card(s)");
+        del.addEventListener("click", () => {
+          state.laneErr = "That lane still holds " + held + " card(s). Delete those for good "
+            + "from the archive first, or bring the lane back and move them.";
+          renderDialog();
+        });
+        row.append(del);
+      } else if (state.confirmLane === l.id){
+        del.textContent = "Delete for good?";
+        del.addEventListener("click", () => deleteLane(l));
+        const no = document.createElement("button");
+        no.className = "btn"; no.type = "button"; no.textContent = "Keep";
+        no.addEventListener("click", () => { state.confirmLane = null; renderDialog(); });
+        row.append(del, no);
+      } else {
+        del.textContent = "Delete";
+        del.addEventListener("click", () => {
+          state.confirmLane = l.id; renderDialog();
+          say("Confirm to delete the " + (l.label || l.id) + " lane for good. This cannot be undone.");
+        });
+        row.append(del);
+      }
+      bd.append(row);
+    }
+  }
+
+  const ft = document.createElement("div"); ft.className = "dlg-ft";
+  const close = document.createElement("button");
+  close.className = "btn"; close.type = "button"; close.textContent = "Done";
+  close.addEventListener("click", closeDialog);
+  ft.append(close);
+
+  box.append(bd, ft);
+  d.append(box);
+}
+
+function renderDialog(){
+  const d = $("dlg");
+  if (state.managing){ renderLanesDialog(d); return; }
+  if (!state.adding && !state.openId){ d.textContent = ""; return; }
+  const card = state.adding ? null : state.cards.find(c => c.id === state.openId);
+  if (!state.adding && !card){
+    // Deleted out from under this view by another writer.
+    d.textContent = "";
+    const box = document.createElement("div"); box.className = "dlg";
+    const bd = document.createElement("div"); bd.className = "dlg-bd";
+    bd.append(note("That card is gone.", "Another session deleted it while you had it open."));
+    const ft = document.createElement("div"); ft.className = "dlg-ft";
+    const b = document.createElement("button"); b.className = "btn"; b.type = "button";
+    b.textContent = "Close"; b.addEventListener("click", closeDialog);
+    ft.append(b); box.append(bd, ft); d.append(box);
+    return;
+  }
+
+  d.textContent = "";
+  const box = document.createElement("div"); box.className = "dlg";
+
+  const hd = document.createElement("div"); hd.className = "dlg-hd";
+  const h3 = document.createElement("h3"); h3.id = "dlgTitle";
+  h3.textContent = state.adding ? "New card" : (card.title || "(untitled)");
+  const x = document.createElement("button");
+  x.className = "x"; x.type = "button"; x.textContent = "✕";
+  x.setAttribute("aria-label", "Close");
+  x.addEventListener("click", closeDialog);
+  hd.append(h3, x);
+  box.append(hd);
+
+  const bd = document.createElement("div"); bd.className = "dlg-bd";
+  const ft = document.createElement("div"); ft.className = "dlg-ft";
+
+  if (state.adding || state.editing){
+    const c = state.adding
+      ? { lane: state.lane, column:"todo", priority:"medium", needsYou:false,
+          owner:"", title:"", source:"", notes:"" }
+      : card;
+
+    const title = input(c.title, "What needs doing");
+    const lane  = select(
+      lanes().map(l => ({value:l.id, label:l.label}))
+        .concat(archivedLanes().map(l => ({value:l.id, label:l.label + " (closed)"}))),
+      c.lane);
+    const col   = select(COLUMNS.map(k => ({value:k.id, label:k.label})), c.column);
+    const prio  = select(PRIORITIES.map(p => ({value:p, label:PRIORITY_LABEL[p]})), c.priority || "medium");
+
+    // The owner picker, plus a free-text box for a box with no card yet.
+    const owners = ownerOptions(c.owner);
+    const own = select(
+      [{value:"", label:"— nobody —"}]
+        .concat(owners.map(o => ({value:o, label:o})))
+        .concat([{value:"__new__", label:"Other…"}]),
+      c.owner || "");
+    const ownNew = input("", "owner id");
+    ownNew.hidden = true;
+    own.addEventListener("change", () => {
+      ownNew.hidden = own.value !== "__new__";
+      if (!ownNew.hidden) ownNew.focus();
+    });
+
+    const src   = input(c.source, "where this came from");
+    const notes = document.createElement("textarea");
+    notes.className = "in"; notes.value = c.notes == null ? "" : String(c.notes);
+    notes.placeholder = "Anything that makes this clearer — what it means, what done looks like.";
+
+    const flagWrap = document.createElement("label"); flagWrap.className = "check";
+    const flag = document.createElement("input"); flag.type = "checkbox"; flag.checked = !!c.needsYou;
+    flagWrap.append(flag, document.createTextNode("Needs you — only you can move this one"));
+
+    bd.append(field("Title", title));
+    const row1 = document.createElement("div"); row1.className = "grid2";
+    row1.append(field("Lane", lane), field("Column", col), field("Priority", prio));
+    bd.append(row1);
+    const ownBox = field("Assigned to", own);
+    ownBox.append(ownNew);
+    const row2 = document.createElement("div"); row2.className = "grid2";
+    row2.append(ownBox, field("Source", src));
+    bd.append(row2);
+    bd.append(flagWrap, field("Notes", notes));
+
+    const save = document.createElement("button");
+    save.className = "btn primary"; save.type = "button";
+    save.textContent = state.adding ? "Add card" : "Save";
+    save.addEventListener("click", async () => {
+      const t = title.value.trim();
+      if (!t){ title.focus(); say("A card needs a title."); return; }
+      const ownerVal = own.value === "__new__" ? ownNew.value.trim() : own.value;
+      save.disabled = true;
+      const body = {
+        title: t, lane: lane.value, column: col.value, priority: prio.value,
+        needsYou: flag.checked, owner: ownerVal, source: src.value.trim(),
+        notes: notes.value.trim(),
+      };
+      if (state.adding){
+        const ok = await addCard(body);
+        save.disabled = false;
+        if (ok) closeDialog();
+      } else {
+        // Only what actually changed goes on the wire, so a save cannot
+        // overwrite a field another box touched while this sat open.
+        const diff = {};
+        for (const k of Object.keys(body)){
+          const old = card[k] == null ? (typeof body[k] === "boolean" ? false : "") : card[k];
+          if (String(old) !== String(body[k])) diff[k] = (body[k] === "" ? null : body[k]);
+        }
+        if (!Object.keys(diff).length){
+          state.editing = false; renderDialog(); say("Nothing changed."); return;
+        }
+        const ok = await patch(card, diff, (cc) => (cc.title||"Card") + " saved");
+        save.disabled = false;
+        if (ok){ state.editing = false; renderDialog(); }
+      }
+    });
+    const cancel = document.createElement("button");
+    cancel.className = "btn"; cancel.type = "button"; cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => {
+      if (state.adding) closeDialog();
+      else { state.editing = false; renderDialog(); }
+    });
+    ft.append(save, cancel);
+    box.append(bd, ft); d.append(box);
+    setTimeout(() => title.focus(), 0);
+    return;
+  }
+
+  /* ── read view ── */
+  const kv = document.createElement("dl"); kv.className = "kv";
+  const pair = (k, node) => {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd");
+    if (typeof node === "string"){ dd.textContent = node; } else { dd.append(node); }
+    kv.append(dt, dd);
+  };
+  pair("Lane", (laneOf(card.lane)||{}).label || String(card.lane || "—"));
+  pair("Column", (colOf(card.column)||{}).label || String(card.column || "—"));
+  pair("Assigned to", card.owner ? String(card.owner) : "nobody");
+  pair("Priority", card.priority ? (PRIORITY_LABEL[card.priority] || String(card.priority)) : "—");
+  if (card.needsYou) pair("Flag", "Needs you");
+  if (card.source) pair("Source", sourceEl(String(card.source)));
+  if (card.pingedAt){
+    pair("Ping", pingOpen(card)
+      ? "Pinged " + fmt(card.pingedAt) + (card.pingedBy ? " by " + card.pingedBy : "") + " — not picked up yet"
+      : "Pinged " + fmt(card.pingedAt) + ", picked up " + fmt(card.pingAckAt));
+  }
+  if (card.archivedAt) pair("Archived", fmt(card.archivedAt));
+  bd.append(kv);
+
+  const nh = document.createElement("h4"); nh.textContent = "Notes";
+  bd.append(nh);
+  const np = document.createElement("p");
+  if (card.notes){ np.className = "notes"; np.textContent = String(card.notes); }
+  else { np.className = "notes muted"; np.textContent = "No notes yet. Edit the card to say what it means."; }
+  bd.append(np);
+
+  const ch = document.createElement("h4"); ch.textContent = "Comments";
+  bd.append(ch);
+  const list = document.createElement("div"); list.className = "cmts";
+  if (state.cmtStatus === "loading"){
+    const s = document.createElement("div"); s.className = "skel"; s.style.height = "40px";
+    list.append(s);
+  } else if (state.cmtStatus === "error"){
+    const p = document.createElement("p"); p.className = "empty err";
+    p.textContent = "The comments could not be read.";
+    list.append(p);
+  } else if (!state.comments.length){
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = "No comments yet.";
+    list.append(p);
+  } else {
+    for (const m of state.comments){
+      const c = document.createElement("div"); c.className = "cmt";
+      const who = document.createElement("div"); who.className = "who";
+      const b = document.createElement("b"); b.textContent = String(m.author || "unknown");
+      who.append(b, document.createTextNode(m.at ? " · " + fmt(m.at) : ""));
+      const body = document.createElement("div"); body.className = "body";
+      body.textContent = String(m.body == null ? "" : m.body);
+      c.append(who, body);
+      list.append(c);
+    }
+  }
+  bd.append(list);
+
+  const ta = document.createElement("textarea");
+  ta.className = "in"; ta.style.minHeight = "62px";
+  ta.placeholder = "Add a comment — boxes read these too.";
+  bd.append(field("New comment", ta));
+  const post = document.createElement("button");
+  post.className = "btn"; post.type = "button"; post.textContent = "Comment";
+  post.addEventListener("click", async () => {
+    if (!ta.value.trim()){ ta.focus(); return; }
+    post.disabled = true;
+    const ok = await addComment(card.id, ta.value);
+    post.disabled = false;
+    if (ok) ta.value = "";
+  });
+  bd.append(post);
+
+  /* actions */
+  const edit = document.createElement("button");
+  edit.className = "btn primary"; edit.type = "button"; edit.textContent = "Edit";
+  edit.addEventListener("click", () => { state.editing = true; renderDialog(); });
+  ft.append(edit);
+
+  const pb = document.createElement("button");
+  pb.className = "btn"; pb.type = "button";
+  pb.textContent = pingOpen(card) ? "Ping again" : "Ping box about this";
+  pb.disabled = busy(card.id) || !card.owner;
+  // aria-label, not title, and it opens with the visible words. A bare title
+  // replaces the button's text in the accessible name, so the label a sighted
+  // person reads would not be the one a screen reader says (WCAG 2.5.3).
+  pb.title = card.owner
+    ? "Mark this for " + card.owner + " and leave a note in the thread"
+    : "Assign the card to a box first";
+  pb.setAttribute("aria-label", pb.textContent + " — " + pb.title);
+  pb.addEventListener("click", () => ping(card));
+  ft.append(pb);
+
+  if (card.archivedAt){
+    const res = document.createElement("button");
+    res.className = "btn"; res.type = "button"; res.textContent = "Restore";
+    res.disabled = busy(card.id);
+    res.addEventListener("click", async () => {
+      const ok = await patch(card, { archivedAt: null }, (c) => (c.title||"Card") + " restored");
+      if (ok) renderDialog();
+    });
+    ft.append(res);
+  } else {
+    const ar = document.createElement("button");
+    ar.className = "btn"; ar.type = "button"; ar.textContent = "Archive";
+    ar.disabled = busy(card.id);
+    ar.title = "Take it off the board and keep it. Deleting for good is only possible from the Archive.";
+    ar.setAttribute("aria-label", "Archive — " + ar.title);
+    ar.addEventListener("click", async () => {
+      const ok = await patch(card, { archivedAt: now() }, (c) => (c.title||"Card") + " archived");
+      if (ok) closeDialog();
+    });
+    ft.append(ar);
+  }
+  if (busy(card.id)){
+    const s = document.createElement("span"); s.className = "saving"; s.textContent = "saving…";
+    ft.append(s);
+  }
+  box.append(bd, ft); d.append(box);
+}
+
+/* ── load ── */
+(async function start(){
+  render();
+  const timer = setTimeout(() => {
+    if (state.status === "loading"){
+      state.status = "error";
+      state.err = "The board did not answer in time.";
+    } else {
+      // Cards are already on screen but the live copy never confirmed,
+      // so say so rather than letting them read as current.
+      state.stale = true;
+    }
+    render();
+  }, 10000);
+
+  db = await claude.use("db");
+  if (!db){
+    clearTimeout(timer);
+    state.status = "signedout";
+    $("sub").textContent = "not signed in";
+    render();
+    return;
+  }
+
+  // Subscribe once. Never inside render.
+  //
+  // ⚠️ The shape here is load-bearing. onSnapshot hands back a QuerySnapshot,
+  // NOT an array, and each document's body is data() — a METHOD, not a field.
+  // Calling .map on the snapshot throws inside the callback, which nothing
+  // surfaces: the board sits on its loading skeletons forever with an empty
+  // console. Reading d.data as a property is quieter still — every card
+  // renders blank. Verified against describe_capabilities, not guessed.
+  const got   = { cards:false, lanes:false };   // has this collection arrived at all
+  const fresh = { cards:false, lanes:false };   // ...from the server, not the cache
+  const stale = { cards:false, lanes:false };
+
+  /* Both collections must have landed before the board means anything. A
+     card's lane decides whether it is on the board at all, so cards-without-
+     lanes draws an empty board and lanes-without-cards draws empty columns.
+     Neither is true, and both look exactly like a bug. */
+  const onData = () => {
+    if (!got.cards || !got.lanes) return;
+    if (fresh.cards && fresh.lanes) clearTimeout(timer);
+    state.status = "ready";
+    state.stale  = stale.cards || stale.lanes;
+
+    if (!state.lanePicked && live().length){
+      state.lanePicked = true;
+      state.lane = openingLane();
+    }
+    // The lane he is looking at may have just been closed — by him in another
+    // tab, or by a box. Moving him is better than drawing a lane that is gone.
+    if (state.lane && !lanes().some(l => l.id === state.lane)){
+      const first = lanes()[0];
+      state.lane = first ? first.id : "";
+      if (first) say("That lane is closed. Showing " + first.label + ".");
+    } else if (!state.lane && lanes().length){
+      state.lane = lanes()[0].id;
+    }
+
+    const open  = live().filter(c => c.column !== "done").length;
+    const needs = live().filter(c => c.needsYou && c.column !== "done").length;
+    $("sub").textContent = open + " open"
+      + (needs ? " · " + needs + " need you" : "")
+      + (state.stale ? " · saved copy, may be out of date" : "");
+    // Everything off the board, not only what was archived by hand: a card
+    // held back by a closed lane is just as invisible, so it is counted here
+    // or it is counted nowhere.
+    const off = archived().length + parked().length + orphans().length;
+    $("archBtn").textContent = off ? "Archive (" + off + ")" : "Archive";
+    render();
+    renderDialog();                          // a card open here may have changed elsewhere
+  };
+
+  const take = (which) => (snap) => {
+    const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+    got[which] = true;
+    stale[which] = fromCache;
+    if (!fromCache) fresh[which] = true;
+    const rows = snap.docs
+      .filter(d => d.exists)
+      .map(d => Object.assign({ id: d.id }, d.data() || {}));
+    if (which === "cards") state.cards = rows; else state.lanes = rows;
+    onData();
+  };
+
+  const onErr = (e) => {
+      clearTimeout(timer);
+      // Branch on the code, never on the message text. These are the only
+      // codes this contract defines; anything unknown is treated as
+      // "unavailable", which is what the contract asks for.
+      const code = e && e.code;
+      state.status = "error";
+      state.err =
+        code === "invalid_argument"   ? "This board is asking the database for something it will not answer."
+      : code === "resource_exhausted" ? "Too many requests at once. Reopen the board in a moment."
+      : code === "quota_exceeded"     ? "The board's database is full. Clear some archived cards."
+      : code === "revoked"            ? "The board is no longer reachable from this page."
+      : code === "not_granted"        ? "This page was opened without access to its database."
+      : "The board is unreachable right now.";
+      render();
+  };
+
+  db.collection("cards").onSnapshot(take("cards"), onErr);
+  db.collection("lanes").onSnapshot(take("lanes"), onErr);
+})();
+</script>
+</body>
+</html>

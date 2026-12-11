@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[TOPIC] cheat sheet</title>
+<!--
+Standard Cheat Sheet template. Fill every [PLACEHOLDER]. Rules:
+- Body text at least 21px bold. No paragraphs. About ten words per line, four to six lines per card.
+- One line = one <li> = its own sub-box. Never put two ideas in one line.
+- One colour per content type; keep the seven types and the legend. The card heading names the type.
+- First card is always the 30-second answer. Dark background by default; light only for print.
+- Sourced facts only. Mark anything unsourced (unverified) or leave it out.
+Delete any card type the topic does not need; do not invent new colours.
+-->
+<style>
+:root{--bg:#0e1420;--fg:#f3f4f6;--mut:#aab2bf;
+--blue:#8fb0ff;--blue-bg:#16254a;--green:#7fe0a3;--green-bg:#10301f;--amber:#ffc46b;--amber-bg:#3a2a0c;
+--purple:#d2a8ff;--purple-bg:#2a1946;--red:#ff9b9b;--red-bg:#401818;--teal:#6fe3d6;--teal-bg:#0f3330;--grey:#c3cddb;--grey-bg:#222a38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:600 21px/1.35 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--mut);font-weight:500;font-size:16px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;font-size:15px}
+.legend span{padding:3px 10px;border-radius:999px;border:2px solid;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.card{border-left:10px solid;border-radius:12px;padding:12px 16px 14px}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.card ul{margin:0;padding:0;list-style:none}
+.card li{margin:8px 0;padding:7px 12px;background:rgba(255,255,255,.08);border-left:4px solid;border-radius:8px}
+.card ul,.card li{border-color:inherit}
+.card li b{font-weight:900}
+.wide{grid-column:1/-1}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 8px}
+.flow span{padding:3px 12px;border-radius:8px;background:var(--bg);font-weight:900}
+.blue{background:var(--blue-bg);border-color:var(--blue)}.blue h2{color:var(--blue)}
+.green{background:var(--green-bg);border-color:var(--green)}.green h2{color:var(--green)}
+.amber{background:var(--amber-bg);border-color:var(--amber)}.amber h2{color:var(--amber)}
+.purple{background:var(--purple-bg);border-color:var(--purple)}.purple h2{color:var(--purple)}
+.red{background:var(--red-bg);border-color:var(--red)}.red h2{color:var(--red)}
+.teal{background:var(--teal-bg);border-color:var(--teal)}.teal h2{color:var(--teal)}
+.grey{background:var(--grey-bg);border-color:var(--grey)}.grey h2{color:var(--grey)}
+.lg-blue{color:var(--blue);background:var(--blue-bg);border-color:var(--blue)}
+.lg-teal{color:var(--teal);background:var(--teal-bg);border-color:var(--teal)}
+.lg-purple{color:var(--purple);background:var(--purple-bg);border-color:var(--purple)}
+.lg-amber{color:var(--amber);background:var(--amber-bg);border-color:var(--amber)}
+.lg-green{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+.lg-red{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+.lg-grey{color:var(--grey);background:var(--grey-bg);border-color:var(--grey)}
+@media print{
+:root{--bg:#fff;--fg:#111827;--mut:#4b5563;--blue:#1d4ed8;--blue-bg:#e6edff;--green:#15803d;--green-bg:#e3f5ea;--amber:#b45309;--amber-bg:#fff0d1;--purple:#7e22ce;--purple-bg:#f0e6ff;--red:#b91c1c;--red-bg:#fde6e6;--teal:#0f766e;--teal-bg:#dbf3f0;--grey:#475569;--grey-bg:#e9edf2}
+body{font-size:15px}.grid{grid-template-columns:1fr 1fr}main{padding:0}.card li{background:rgba(0,0,0,.06)}}
+</style>
+</head>
+<body>
+<main>
+<h1>[TOPIC]: [ROLE, EVENT OR PURPOSE]</h1>
+<p class="sub">[When and where it is used] · [what the facts are sourced from]</p>
+<div class="legend">
+<span class="lg-blue">WHAT IT IS</span><span class="lg-teal">HOW IT WORKS</span><span class="lg-purple">THE ROLE / OURS</span>
+<span class="lg-amber">NUMBERS</span><span class="lg-green">ASK THIS</span><span class="lg-red">AVOID</span><span class="lg-grey">FACTS</span>
+</div>
+
+<div class="grid">
+
+<section class="card blue wide">
+<h2>30-second answer</h2>
+<ul>
+<li><b>[The one-sentence answer.]</b> [Second half.]</li>
+<li>[Second key point.]</li>
+<li>[Third key point.]</li>
+</ul>
+</section>
+
+<section class="card teal">
+<h2>How it works</h2>
+<div class="flow"><span>[STEP 1]</span>→<span>[STEP 2]</span>→<span>[STEP 3]</span></div>
+<ul>
+<li><b>[Label]:</b> [short line]</li>
+<li><b>[Label]:</b> [short line]</li>
+</ul>
+</section>
+
+<section class="card purple">
+<h2>The role / ours</h2>
+<ul>
+<li><b>Owns:</b> [one line]</li>
+<li><b>Reports to:</b> [one line]</li>
+<li><b>[Label]:</b> [one line]</li>
+</ul>
+</section>
+
+<section class="card amber">
+<h2>Numbers: say it this way</h2>
+<ul>
+<li><b>"[How to phrase a claim safely]."</b> Never "[the overstatement]."</li>
+<li>[Number] = <b>[whose result]</b></li>
+<li>Ask: <b>[the follow-up question]</b></li>
+</ul>
+</section>
+
+<section class="card green">
+<h2>Ask this</h2>
+<ul>
+<li><b>[Question 1, in your own words]</b></li>
+<li><b>[Question 2]</b></li>
+<li>[Process question]</li>
+</ul>
+</section>
+
+<section class="card red">
+<h2>Avoid</h2>
+<ul>
+<li>[Thing not to say] → say <b>"[the safer wording]"</b></li>
+<li>[Thing that is not public or not known]: <b>don't guess</b></li>
+<li><b>[A rule that applies to the event]</b></li>
+</ul>
+</section>
+
+<section class="card grey">
+<h2>Facts</h2>
+<ul>
+<li><b>[Date]:</b> [fact]</li>
+<li><b>[Date]:</b> [fact]. [Whose claim, if it is a claim.]</li>
+<li><b>[Date]:</b> [fact]</li>
+</ul>
+</section>
+
+</div>
+</main>
+</body>
+</html>

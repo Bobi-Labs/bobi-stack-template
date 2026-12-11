@@ -1,0 +1,13 @@
+{
+  "id": "tool-box",
+  "name": "Tool Box",
+  "version": "1.0.1",
+  "summary": "A catalogue of tools we've found and vetted, by work type and function: what each one does, what it costs, and which kind of box uses it.",
+  "requires": { "core": ">=2.0.0", "addons": [] },
+  "asks": [],
+  "files": [{ "from": "templates/docs/tools/catalogue.json", "to": "docs/tools/catalogue.json" }],
+  "claudeMdLine": "docs/tools/catalogue.json lists vetted tools; the tool-box skill says when to look in it.",
+  "permissions": { "allow": [], "ask": [], "deny": [] },
+  "needs": [],
+  "verify": [{ "file": "docs/tools/catalogue.json" }, { "skill": "tool-box" }]
+}

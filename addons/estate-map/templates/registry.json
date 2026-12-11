@@ -1,0 +1,61 @@
+{
+  "title": "Estate map",
+  "updated": "2026-01-01",
+  "keeper": "keeper",
+  "boxes": [
+    {
+      "id": "keeper",
+      "name": "{{keeperName}}",
+      "folder": "keeper",
+      "purpose": "Keeps the estate: reads each box's log, keeps this registry and settles anything that crosses boxes.",
+      "state": "live",
+      "talksTo": ["marketing", "dev", "client-a"],
+      "tools": { "ready": ["estate-map", "second-brain"], "unlockFirst": [], "gaps": [] }
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "folder": "boxes/marketing",
+      "purpose": "Plans and drafts posts, emails and campaigns.",
+      "state": "live",
+      "talksTo": ["keeper", "dev"],
+      "tools": { "ready": ["spellcheck", "image-resizer"], "unlockFirst": ["post-scheduler"], "gaps": ["campaign analytics"] }
+    },
+    {
+      "id": "client-a",
+      "name": "Client A",
+      "folder": "boxes/client-a",
+      "purpose": "Builds and supports one client's app, behind its own wall. Talks only to the keeper.",
+      "state": "live",
+      "talksTo": ["keeper"],
+      "tools": { "ready": ["test-runner", "screenshot-tool"], "unlockFirst": [], "gaps": ["staging deploy"] }
+    },
+    {
+      "id": "dev",
+      "name": "Dev",
+      "folder": "boxes/dev",
+      "purpose": "Shared tooling and the project template every other box starts from.",
+      "state": "live",
+      "talksTo": ["keeper"],
+      "tools": { "ready": ["test-runner", "linter", "dependency-audit"], "unlockFirst": ["browser-automation"], "gaps": [] }
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "folder": "boxes/research",
+      "purpose": "Reads about new tools and methods. Paused until there is a question to answer.",
+      "state": "shelf",
+      "talksTo": ["keeper"],
+      "tools": { "ready": ["web-search"], "unlockFirst": [], "gaps": [] }
+    },
+    {
+      "id": "old-site",
+      "name": "Old Site",
+      "folder": "boxes/old-site",
+      "purpose": "The previous website. Records kept, no new work.",
+      "state": "retired",
+      "talksTo": [],
+      "tools": { "ready": [], "unlockFirst": [], "gaps": [] }
+    }
+  ]
+}

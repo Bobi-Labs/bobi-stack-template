@@ -82,6 +82,9 @@ elif [[ "$cmd" == "check" ]]; then
     echo "── TypeCheck ──"
     pnpm exec tsc --noEmit
     echo ""
+    echo "── Add-ons content ──"
+    node scripts/check-addons-content.mjs "$@"
+    echo ""
     echo "All checks passed."
 
 # ─── deploy ───────────────────────────────────────────
@@ -202,6 +205,20 @@ elif [[ "$cmd" == "check-integrity" ]]; then
     cd "$PROJECT_DIR"
     node scripts/check-integrity.mjs "$@"
 
+# ─── addons ───────────────────────────────────────────
+
+elif [[ "$cmd" == "addons" ]]; then
+
+    cd "$PROJECT_DIR"
+    node scripts/addons.mjs "$@"
+
+# ─── check-addons ─────────────────────────────────────
+
+elif [[ "$cmd" == "check-addons" ]]; then
+
+    cd "$PROJECT_DIR"
+    node scripts/check-addons-content.mjs "$@"
+
 # ─── docs ─────────────────────────────────────────────
 
 elif [[ "$cmd" == "docs" ]]; then
@@ -242,6 +259,13 @@ Deploy & manage:
 
 Supabase:
   gen-types              Regenerate DB types (lib/supabase/database.types.ts)
+
+Add-ons:
+  addons list            Show the add-ons in addons/ and which are installed
+  addons install <id..>  Install add-ons (--set key=value, --dry-run); safe to run twice
+  addons verify [id..]   Check installed add-ons are whole; exits 1 on any miss
+  addons remove <id>     Remove an add-on, keeping any file you have edited
+  check-addons [--terms f]  Fail on real content in addons/ (paths, emails, keys, your private terms)
 
 Utilities:
   secret-scan            Full-history secret scan (needs gitleaks)

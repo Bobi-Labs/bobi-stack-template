@@ -1,0 +1,6 @@
+{
+  "name": "bobi-tutor",
+  "version": "3.3.2",
+  "description": "A tutor that teaches one person a subject over weeks: a map of the ideas, a reading list from primary sources, teaching before testing, spaced reviews and a one-page cheat sheet.",
+  "license": "MIT"
+}

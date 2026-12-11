@@ -1,0 +1,58 @@
+{
+  "id": "second-brain",
+  "name": "Second brain",
+  "version": "1.0.0",
+  "summary": "A folder of small linked markdown notes that Claude adds, links and finds on demand, drawn as a clickable map.",
+  "requires": {
+    "core": ">=2.0.0",
+    "addons": []
+  },
+  "asks": [
+    {
+      "key": "owner",
+      "question": "Whose brain is it? This display name heads its README and the map.",
+      "default": "Owner"
+    },
+    {
+      "key": "brainPath",
+      "question": "Which folder holds the notes, relative to the project root?",
+      "default": "brain"
+    }
+  ],
+  "files": [
+    {
+      "from": "templates/README.md",
+      "to": "{{brainPath}}/README.md"
+    },
+    {
+      "from": "templates/me/example-person.md",
+      "to": "{{brainPath}}/me/example-person.md"
+    },
+    {
+      "from": "templates/shared/ideas/example-idea.md",
+      "to": "{{brainPath}}/shared/ideas/example-idea.md"
+    },
+    {
+      "from": "templates/scripts/build-map.mjs",
+      "to": "{{brainPath}}/scripts/build-map.mjs"
+    }
+  ],
+  "claudeMdLine": "- **second-brain**: durable notes live in `{{brainPath}}/`; the `second-brain` skill adds, links and finds them. Never secrets or client material.",
+  "permissions": {
+    "allow": [],
+    "ask": [],
+    "deny": []
+  },
+  "needs": [],
+  "verify": [
+    {
+      "file": "{{brainPath}}/README.md"
+    },
+    {
+      "file": "{{brainPath}}/scripts/build-map.mjs"
+    },
+    {
+      "skill": "second-brain"
+    }
+  ]
+}
