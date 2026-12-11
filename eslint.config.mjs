@@ -16,4 +16,14 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Copied upstream files stay as shipped apart from imports (see components/ui/SOURCES.md), so two
+    // React Compiler rules they break are named here, file by file, rather than patched in the copy.
+    files: ["components/ui/sidebar.tsx"],
+    rules: { "react-hooks/purity": "off" },
+  },
+  {
+    files: ["hooks/use-mobile.ts"],
+    rules: { "react-hooks/set-state-in-effect": "off" },
+  },
 ]);

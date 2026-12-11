@@ -1,0 +1,6 @@
+{
+  "name": "bobi-security-view",
+  "version": "0.1.0",
+  "description": "A one-page Security view: what is guarded, what is checked and when, and what waits on the owner. Content-free template; your own security assistant fills it in.",
+  "license": "MIT"
+}

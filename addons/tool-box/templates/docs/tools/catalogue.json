@@ -1,0 +1,1137 @@
+{
+  "disclaimer": "These are tools we've found and vetted. Do your own vetting.",
+  "version": "1.0.1",
+  "compiled_on": "2026-12-11",
+  "work_types": [
+    "Running AI agents",
+    "Building software",
+    "Security and launch",
+    "Design and UI",
+    "Motion, 3D and charts",
+    "Video and audio",
+    "Marketing and content",
+    "Product and planning"
+  ],
+  "functions": [
+    "Skill or plugin",
+    "Code library",
+    "App, CLI or server",
+    "Built into Claude",
+    "Checklist or check",
+    "Method or prompt",
+    "Reference"
+  ],
+  "box_types": [
+    {
+      "name": "Every box",
+      "meaning": "Useful to any box, whatever its job."
+    },
+    {
+      "name": "Dev",
+      "meaning": "Builds and maintains software."
+    },
+    {
+      "name": "Design",
+      "meaning": "Designs sites and interfaces."
+    },
+    {
+      "name": "Client",
+      "meaning": "Delivers work for a client."
+    },
+    {
+      "name": "Marketing",
+      "meaning": "Finds and wins customers."
+    },
+    {
+      "name": "Content",
+      "meaning": "Makes posts, videos and other content."
+    },
+    {
+      "name": "Ops",
+      "meaning": "Runs the boxes themselves: agents, settings and tooling."
+    },
+    {
+      "name": "Security",
+      "meaning": "Reviews code, access and risk."
+    },
+    {
+      "name": "Product",
+      "meaning": "Decides what gets built and launched."
+    },
+    {
+      "name": "Games",
+      "meaning": "Builds games and 3D work."
+    }
+  ],
+  "tools": [
+    {
+      "id": "karpathy-guidelines",
+      "name": "Karpathy's coding guidelines",
+      "summary": "Andrej Karpathy's guidelines against common AI coding mistakes: the agent states its assumptions, asks when something is unclear and makes the smallest change that works. Write them into your agent's standing instructions in your own words.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "A practice. The skill version on GitHub has no licence, so read it but don't copy it.",
+      "link": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "llm-council-prompt",
+      "name": "LLM council prompt",
+      "summary": "A prompt that answers a decision from five advisor viewpoints, such as a contrarian, first principles and an outsider, so the AI stops simply agreeing with you.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box"
+      ],
+      "price": "Free",
+      "licence": "None: a prompt",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "one-agent-playbooks",
+      "name": "One agent, written playbooks",
+      "summary": "Run one agent with a written playbook for each job and a short list of approved tools, instead of many half-finished agents.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box",
+        "Ops"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "memory-pruning",
+      "name": "Memory pruning",
+      "summary": "Every so often, ask your agent to list what is out of date or repeated in its instruction and memory files, then prune it, so what loads every session stays short.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "user-story-prompts",
+      "name": "User-story prompts",
+      "summary": "Hand a big task to an AI as user stories that describe what using the finished thing is like, rather than step-by-step instructions.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "second-brain-schema",
+      "name": "Second brain schema",
+      "summary": "Keep notes in typed folders (tasks, projects, people, notes, meetings) with a short header on every file, so people and agents can find things.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box",
+        "Ops"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "claude-power-commands",
+      "name": "/loop, Ultracode and ultrathink",
+      "summary": "Three built-in Claude Code features: /loop repeats a task, Ultracode runs multi-agent workflows, and ultrathink raises reasoning effort.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Every box"
+      ],
+      "price": "Included with Claude Code. Multi-agent runs can use many tokens.",
+      "licence": "Included with Claude Code",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "claude-desktop-features",
+      "name": "Claude desktop app extras",
+      "summary": "Lesser-known features of the Claude desktop app, such as split view for two sessions side by side, and mods that change the app's interface.",
+      "strongly_suggested": true,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Every box"
+      ],
+      "price": "Included with a Claude plan",
+      "licence": "Included with a Claude plan",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "bottleneck-first",
+      "name": "Bottleneck first",
+      "summary": "Picture the business as a pipe and work only on its narrowest stage before building anything else.",
+      "strongly_suggested": true,
+      "work_type": "Product and planning",
+      "function": "Method or prompt",
+      "used_by": [
+        "Every box",
+        "Product"
+      ],
+      "price": "Free",
+      "licence": "None: a method (the theory of constraints)",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "claude-insights",
+      "name": "/insights",
+      "summary": "A Claude Code command that writes a report on your recent sessions: where things went wrong, and which rules or skills to add.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Every box",
+        "Ops"
+      ],
+      "price": "Included with Claude Code",
+      "licence": "Included with Claude Code",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "decisions-md",
+      "name": "Decisions file",
+      "summary": "An agent running unattended writes every decision it makes to one file, so you can review them all afterwards.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Ops",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "agent-laws-48",
+      "name": "Rules for building agents",
+      "summary": "A set of rules for building agents, such as automating before you add an agent, one agent per job, and never letting an agent grade its own work.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Reference",
+      "used_by": [
+        "Ops",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "rag-pipeline",
+      "name": "Searchable knowledge base (RAG)",
+      "summary": "Split large sources into chunks in a vector database with combined keyword and vector search, so an agent can answer from them.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Method or prompt",
+      "used_by": [
+        "Ops",
+        "Content"
+      ],
+      "price": "Free method. Hosting and embedding calls cost money, paid to your database and model providers.",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Put a client's material in only with the client's permission."
+    },
+    {
+      "id": "claude-advisor",
+      "name": "Advisor mode (/advisor)",
+      "summary": "A cheaper model does the work and consults a stronger model on the hard parts. Turn it on with /advisor.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Ops",
+        "Dev"
+      ],
+      "price": "Included with Claude Code. Each advisor call bills at the stronger model's rates on top of the main model's, or counts toward your plan's limits.",
+      "licence": "Included with Claude Code",
+      "link": "https://code.claude.com/docs/en/advisor",
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Experimental, and only on Anthropic's own API."
+    },
+    {
+      "id": "claude-code-mode",
+      "name": "Code Mode",
+      "summary": "An experimental Claude Code setting where Claude writes code that calls tools, instead of loading every tool's manual into each request. Try it when tool manuals crowd the context.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Ops",
+        "Dev"
+      ],
+      "price": "Included with Claude Code",
+      "licence": "Included with Claude Code",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "An experimental opt-in in recent versions of Claude Code."
+    },
+    {
+      "id": "auto-compact-threshold",
+      "name": "Earlier auto-compact",
+      "summary": "Makes long Claude Code sessions compact earlier, so they stay sharp and re-read less. Set CLAUDE_AUTOCOMPACT_PCT_OVERRIDE (1 to 100), which can only lower the threshold, or use /autocompact.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Ops"
+      ],
+      "price": "Included with Claude Code",
+      "licence": "Included with Claude Code",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Leave the default unless long sessions start losing track."
+    },
+    {
+      "id": "you-should-know",
+      "name": "you-should-know plugin",
+      "summary": "A plugin that ships with Claude Code: a side agent watches a long run and flags what may have been missed. Turn it on with /plugin enable cc-plugin-you-should-know@builtin.",
+      "strongly_suggested": false,
+      "work_type": "Running AI agents",
+      "function": "Built into Claude",
+      "used_by": [
+        "Ops",
+        "Dev"
+      ],
+      "price": "Included with Claude Code. Its checks spend extra tokens.",
+      "licence": "Included with Claude Code",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Off by default."
+    },
+    {
+      "id": "pocock-skills",
+      "name": "Matt Pocock's skills",
+      "summary": "Claude skills for a build workflow: question the plan, write the spec and tickets, build with tests, review the code, write up the pull request and run a retro.",
+      "strongly_suggested": false,
+      "work_type": "Building software",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Dev",
+        "Ops"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/mattpocock/skills",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "floorplan",
+      "name": "Floorplan",
+      "summary": "Has Claude draw an interactive, plain-English map of how a codebase fits together.",
+      "strongly_suggested": false,
+      "work_type": "Building software",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/haydenschmitty/floorplan",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "public-apis",
+      "name": "Public APIs list",
+      "summary": "A categorised list of public APIs, handy for app ideas and data sources.",
+      "strongly_suggested": false,
+      "work_type": "Building software",
+      "function": "Reference",
+      "used_by": [
+        "Dev",
+        "Product"
+      ],
+      "price": "Free list. Each API has its own terms and pricing.",
+      "licence": "MIT (the list only)",
+      "link": "https://github.com/public-apis/public-apis",
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "idor-check",
+      "name": "IDOR check",
+      "summary": "Change an ID in the URL and confirm you can't read another user's record, and check ownership on the server. Broken access control is first on the OWASP Top 10 (2025).",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Checklist or check",
+      "used_by": [
+        "Dev",
+        "Client",
+        "Security"
+      ],
+      "price": "Free",
+      "licence": "None: a check",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "mass-assignment-check",
+      "name": "Mass assignment check",
+      "summary": "Never save a request body straight to the database. Set roles and sensitive fields on the server only.",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Checklist or check",
+      "used_by": [
+        "Dev",
+        "Security"
+      ],
+      "price": "Free",
+      "licence": "None: a check",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "oauth-redirect-check",
+      "name": "OAuth redirect check",
+      "summary": "After sign-in, redirect only to exact pre-approved URLs, never to one taken from the request, and use the OAuth state parameter.",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Checklist or check",
+      "used_by": [
+        "Dev",
+        "Security"
+      ],
+      "price": "Free",
+      "licence": "None: a check",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "webhook-signature-check",
+      "name": "Webhook signature check",
+      "summary": "Verify every payment webhook's signature on the server with the provider's signing secret, so a faked payment message can't unlock anything.",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Checklist or check",
+      "used_by": [
+        "Dev",
+        "Client",
+        "Security"
+      ],
+      "price": "Free",
+      "licence": "None: a check",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "legal-prelaunch-checklist",
+      "name": "Pre-launch legal checklist",
+      "summary": "Ten legal items to check before launch, including a privacy policy, real account deletion, data access tests and cookie consent.",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Checklist or check",
+      "used_by": [
+        "Dev",
+        "Product"
+      ],
+      "price": "Free",
+      "licence": "None: a checklist",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Not legal advice. The rules differ by country."
+    },
+    {
+      "id": "slop-audit-prompt",
+      "name": "Unfinished-app audit prompt",
+      "summary": "A pre-launch prompt that checks the details that make an app look unfinished: page titles, meta tags, favicons, share images, the 404 page, and empty and error states.",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Method or prompt",
+      "used_by": [
+        "Dev",
+        "Design",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "None: a prompt",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "perf-checklist",
+      "name": "App performance checklist",
+      "summary": "Thirty-three performance items for an app, such as skeleton loaders, modern image formats, debounced calls, pagination, caching and N+1 queries.",
+      "strongly_suggested": false,
+      "work_type": "Security and launch",
+      "function": "Checklist or check",
+      "used_by": [
+        "Dev"
+      ],
+      "price": "Free. Some items add hosting costs.",
+      "licence": "None: a checklist",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "axe-core",
+      "name": "axe-core",
+      "summary": "Deque's engine that runs a full WCAG accessibility audit inside a page, with no outside calls.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "MPL-2.0",
+      "link": "https://github.com/dequelabs/axe-core",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "web-design-guidelines",
+      "name": "Web design guidelines skill",
+      "summary": "Vercel's agent skill that audits an interface against Vercel's interface guidelines and reports findings by file and line.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/vercel-labs/agent-skills",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "emil-design-eng",
+      "name": "Design engineering skill",
+      "summary": "Emil Kowalski's skill for animation and component craft: easing, duration and stagger.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/emilkowalski/skills",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "awesome-design-md",
+      "name": "awesome-design-md",
+      "summary": "A collection of DESIGN.md files describing the design systems of well-known brands, to use as references when an AI builds a site.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Reference",
+      "used_by": [
+        "Design",
+        "Client",
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/VoltAgent/awesome-design-md",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "ux-polish-20",
+      "name": "Twenty UX polish details",
+      "summary": "Twenty interface details to ask an AI for, such as skeleton loaders, optimistic updates, undo, keyboard shortcuts and a command menu.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Checklist or check",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "None: a checklist",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "copy-winning-screens",
+      "name": "Study winning screens",
+      "summary": "Study the paywall and onboarding screens of top apps before you design your own.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Method or prompt",
+      "used_by": [
+        "Design",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Build your own version. Never copy a screen."
+    },
+    {
+      "id": "kokonut-ui",
+      "name": "Kokonut UI",
+      "summary": "Copy-paste cards, buttons and other components.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Client"
+      ],
+      "price": "Free with paid tier: Pro is a one-time licence.",
+      "licence": "MIT for the free parts. Pro has its own terms, which we haven't reviewed.",
+      "link": "https://github.com/kokonut-labs/kokonutui",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "react-bits",
+      "name": "React Bits",
+      "summary": "Animated React components such as 3D galleries, tilting cards and pixel effects.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Client"
+      ],
+      "price": "Free with paid tier (Pro).",
+      "licence": "MIT with Commons Clause: use it in what you build, but don't resell it.",
+      "link": "https://github.com/DavidHDev/react-bits",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "watermelon-ui",
+      "name": "Watermelon UI",
+      "summary": "Free landing page layouts and components.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Client",
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/WatermelonCorp/watermelon-platform",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "figma-mcp",
+      "name": "Figma MCP server",
+      "summary": "Figma's official MCP server, so Claude can build from real Figma designs.",
+      "strongly_suggested": false,
+      "work_type": "Design and UI",
+      "function": "App, CLI or server",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free with paid tier. Starter plans and View or Collab seats get up to 20 tool calls a month. Regular use needs a paid Figma plan with a Dev or Full seat (up to 200 calls a day on Professional).",
+      "licence": "Figma's terms",
+      "link": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server",
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Figma can change these limits at any time."
+    },
+    {
+      "id": "animejs",
+      "name": "Anime.js",
+      "summary": "A JavaScript animation library for websites.",
+      "strongly_suggested": false,
+      "work_type": "Motion, 3D and charts",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/juliangarnier/anime",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "gsap-scroll",
+      "name": "GSAP with ScrollTrigger and SplitText",
+      "summary": "Scroll-driven and text animation for motion-led pages.",
+      "strongly_suggested": false,
+      "work_type": "Motion, 3D and charts",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free, including commercial and client sites.",
+      "licence": "GSAP standard licence, not open source: no redistribution or sublicensing, no use in a no-code visual builder that competes with Webflow, and Webflow can change or end it.",
+      "link": "https://gsap.com/standard-license",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "lenis",
+      "name": "Lenis",
+      "summary": "Smooth scrolling for motion-led web pages.",
+      "strongly_suggested": false,
+      "work_type": "Motion, 3D and charts",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Dev",
+        "Client"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/darkroomengineering/lenis",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "three-ogl-shaders",
+      "name": "three.js or OGL shaders",
+      "summary": "Custom WebGL shader effects that component libraries can't give you, written with three.js or OGL.",
+      "strongly_suggested": false,
+      "work_type": "Motion, 3D and charts",
+      "function": "Code library",
+      "used_by": [
+        "Design",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "MIT (both)",
+      "link": "https://github.com/mrdoob/three.js",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": "OGL is at github.com/oframe/ogl."
+    },
+    {
+      "id": "blender-headless",
+      "name": "Blender, scripted",
+      "summary": "Run Blender with no window on your own Python script to generate 3D models and renders.",
+      "strongly_suggested": false,
+      "work_type": "Motion, 3D and charts",
+      "function": "App, CLI or server",
+      "used_by": [
+        "Design",
+        "Content",
+        "Games"
+      ],
+      "price": "Free",
+      "licence": "GPL (Blender)",
+      "link": "https://www.blender.org",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": "Our security review covers headless, scripted use only, not blender-mcp."
+    },
+    {
+      "id": "echarts",
+      "name": "Apache ECharts",
+      "summary": "A charting library that covers almost any chart type.",
+      "strongly_suggested": false,
+      "work_type": "Motion, 3D and charts",
+      "function": "Code library",
+      "used_by": [
+        "Dev",
+        "Content",
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "Apache-2.0",
+      "link": "https://github.com/apache/echarts",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "brag",
+      "name": "/brag",
+      "summary": "A Claude skill that turns a project into a short launch video with music, motion and share copy.",
+      "strongly_suggested": false,
+      "work_type": "Video and audio",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Content",
+        "Marketing"
+      ],
+      "price": "Free. It can use many tokens.",
+      "licence": "MIT. Its full mode renders with HeyGen's Hyperframes (Apache-2.0).",
+      "link": "https://github.com/latent-spaces/brag",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "video-edit-workflow",
+      "name": "Claude as a video editor",
+      "summary": "A workflow for editing video with Claude: one project folder, code-driven video tools, FFmpeg and Whisper.",
+      "strongly_suggested": false,
+      "work_type": "Video and audio",
+      "function": "Method or prompt",
+      "used_by": [
+        "Content"
+      ],
+      "price": "Mostly free. Remotion, one of the code-driven video tools, needs a company licence above a size limit.",
+      "licence": "None: a workflow",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "explainer-sequence-video",
+      "name": "List-to-explainer videos",
+      "summary": "Turn a numbered list or step-by-step post into a short animated explainer video.",
+      "strongly_suggested": false,
+      "work_type": "Video and audio",
+      "function": "Method or prompt",
+      "used_by": [
+        "Content",
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "None: a content idea",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "ffmpeg-audio",
+      "name": "FFmpeg for sound",
+      "summary": "Trim, loop and fade sound clips, convert audio and assemble frame sequences with FFmpeg.",
+      "strongly_suggested": false,
+      "work_type": "Video and audio",
+      "function": "App, CLI or server",
+      "used_by": [
+        "Content",
+        "Design",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "LGPL or GPL (FFmpeg)",
+      "link": "https://ffmpeg.org",
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "earshot",
+      "name": "Earshot",
+      "summary": "A command-line tool that renders sound effects from a short text description, offline on your CPU.",
+      "strongly_suggested": false,
+      "work_type": "Video and audio",
+      "function": "App, CLI or server",
+      "used_by": [
+        "Content",
+        "Design",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/Leonxlnx/earshot",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": "Install it from its Git repository. The package named earshot on PyPI is a different project."
+    },
+    {
+      "id": "yt-dlp",
+      "name": "yt-dlp",
+      "summary": "A command-line tool that downloads public online video for transcription or archiving.",
+      "strongly_suggested": false,
+      "work_type": "Video and audio",
+      "function": "App, CLI or server",
+      "used_by": [
+        "Content",
+        "Ops"
+      ],
+      "price": "Free",
+      "licence": "Unlicense",
+      "link": "https://github.com/yt-dlp/yt-dlp",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": "Downloading can break a site's terms. Check them, and only fetch what you have the right to use."
+    },
+    {
+      "id": "marketingskills",
+      "name": "Marketing skills pack",
+      "summary": "More than 40 Claude skills for marketing, covering conversion, copy, SEO and analytics.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Marketing"
+      ],
+      "price": "Free. Some skills expect paid tools.",
+      "licence": "MIT",
+      "link": "https://github.com/coreyhaines31/marketingskills",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "ig-agent-skill",
+      "name": "Instagram content skills",
+      "summary": "Thirteen Claude skills that draft Instagram content, such as reel scripts from hook formulas, captions and carousels, for you to review and post yourself.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Skill or plugin",
+      "used_by": [
+        "Content",
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "MIT",
+      "link": "https://github.com/Jakeschincariol/instagram-agent-skill",
+      "status": "vetted",
+      "code_reviewed": true,
+      "note": null
+    },
+    {
+      "id": "awareness-angle-matrix",
+      "name": "Awareness and desire matrix",
+      "summary": "Write each ad for one of Schwartz's five awareness stages, crossed with core buyer desires.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Method or prompt",
+      "used_by": [
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "None: based on public advertising frameworks",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "autocomplete-mining",
+      "name": "Autocomplete mining",
+      "summary": "Collect search autocomplete suggestions for a niche, sort them into questions and problems, and turn the common ones into product or content ideas.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Method or prompt",
+      "used_by": [
+        "Marketing",
+        "Content",
+        "Product"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "lead-with-their-problem",
+      "name": "Lead with their problem",
+      "summary": "Post where your users already are, not in builder communities, and lead with their problem rather than your product.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Method or prompt",
+      "used_by": [
+        "Marketing",
+        "Product"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "cold-email-small-list",
+      "name": "Small-list cold email",
+      "summary": "For a first client, write short, researched cold emails to about 50 businesses in one niche and area, and send each one yourself.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Method or prompt",
+      "used_by": [
+        "Marketing"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Check your country's cold email law first."
+    },
+    {
+      "id": "freeseoknowledge",
+      "name": "Free SEO Knowledge",
+      "summary": "An index of free articles on SEO, getting cited by AI search, and Reddit SEO.",
+      "strongly_suggested": false,
+      "work_type": "Marketing and content",
+      "function": "Reference",
+      "used_by": [
+        "Marketing",
+        "Content"
+      ],
+      "price": "Free to read. The related program is paid.",
+      "licence": "The site's own terms",
+      "link": "https://freeseoknowledge.com",
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "lean-canvas",
+      "name": "Lean Canvas",
+      "summary": "A one-page sheet of problem, solution, market and costs to fill in before you build.",
+      "strongly_suggested": false,
+      "work_type": "Product and planning",
+      "function": "Method or prompt",
+      "used_by": [
+        "Product",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "None: draft your own, in Ash Maurya's format",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    },
+    {
+      "id": "review-mining",
+      "name": "Review mining",
+      "summary": "Read an app's real user reviews to find missing features and pain points, then build for them.",
+      "strongly_suggested": false,
+      "work_type": "Product and planning",
+      "function": "Method or prompt",
+      "used_by": [
+        "Product",
+        "Dev"
+      ],
+      "price": "Free",
+      "licence": "None: a method",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": "Don't republish the reviews."
+    },
+    {
+      "id": "apple-store-assets",
+      "name": "App Store listing guide",
+      "summary": "Apple's official guide to App Store listing images and preview videos, on Apple's developer site.",
+      "strongly_suggested": false,
+      "work_type": "Product and planning",
+      "function": "Reference",
+      "used_by": [
+        "Dev",
+        "Content"
+      ],
+      "price": "Free",
+      "licence": "Apple's terms",
+      "link": null,
+      "status": "vetted",
+      "code_reviewed": false,
+      "note": null
+    }
+  ]
+}

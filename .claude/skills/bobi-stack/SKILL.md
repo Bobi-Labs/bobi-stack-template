@@ -25,11 +25,11 @@ Complete the template sections with real project data:
 - Project Overview
 - Tech Stack (from package.json/etc.)
 - Database State (from Supabase/env vars)
-- Project Structure (from directory listing)
-- Architecture (from code patterns)
 - Conventions (from existing code style)
 
-Preserve standard bobi-stack sections (Commands, Key Workflows, Skills).
+Then fill `docs/architecture.md` (Project Structure from the directory listing, Architecture from code patterns) and `docs/project-status.md` (phase, known issues, wired vs mock). CLAUDE.md stays short: always-on rules only, with a "Read before" line for each doc.
+
+Preserve standard bobi-stack sections (Commands, Security hard lines, Read before, Skills and workflows).
 
 ### 3. Configure ops.sh
 

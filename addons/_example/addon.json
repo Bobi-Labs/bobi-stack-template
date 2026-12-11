@@ -1,0 +1,13 @@
+{
+  "id": "_example",
+  "name": "Example add-on",
+  "version": "1.0.0",
+  "summary": "The reference add-on: one doc, one skill, one setup question. Copy this folder to start a new one.",
+  "requires": { "core": ">=2.0.0", "addons": [] },
+  "asks": [{ "key": "teamName", "question": "What is your team called?", "default": "Our team" }],
+  "files": [{ "from": "templates/docs/example.md", "to": "docs/example.md" }],
+  "claudeMdLine": "docs/example.md holds the example notes; the example-addon skill says when to read them.",
+  "permissions": { "allow": [], "ask": [], "deny": [] },
+  "needs": [],
+  "verify": [{ "file": "docs/example.md" }, { "skill": "example-addon" }]
+}

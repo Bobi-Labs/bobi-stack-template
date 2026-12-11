@@ -1,0 +1,39 @@
+{
+  "id": "tutor",
+  "name": "Tutor",
+  "version": "3.3.2",
+  "summary": "A tutor that teaches one person a subject over weeks: a map of the ideas, a reading list from primary sources, teaching before testing, spaced reviews and a one-page cheat sheet.",
+  "requires": {
+    "core": ">=2.0.0",
+    "addons": []
+  },
+  "asks": [],
+  "files": [
+    {
+      "from": "templates/docs/templates/cheat-sheet.html",
+      "to": "docs/templates/cheat-sheet.html"
+    },
+    {
+      "from": "templates/scripts/tutor/render-map.mjs",
+      "to": "scripts/tutor/render-map.mjs"
+    }
+  ],
+  "claudeMdLine": "the tutor skill teaches a subject over weeks and keeps each topic in topics/<topic>/; say \"teach me\" to start.",
+  "permissions": {
+    "allow": [],
+    "ask": [],
+    "deny": []
+  },
+  "needs": [],
+  "verify": [
+    {
+      "file": "docs/templates/cheat-sheet.html"
+    },
+    {
+      "file": "scripts/tutor/render-map.mjs"
+    },
+    {
+      "skill": "tutor"
+    }
+  ]
+}

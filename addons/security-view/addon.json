@@ -1,0 +1,38 @@
+{
+  "id": "security-view",
+  "name": "Security view",
+  "version": "0.1.0",
+  "summary": "The data file and skill behind a Security page: what is guarded, what is checked and when, the latest results, and what waits on the owner.",
+  "requires": {
+    "core": ">=2.0.0",
+    "addons": []
+  },
+  "asks": [
+    {
+      "key": "owner",
+      "question": "Whose name goes on the Security page?",
+      "default": "Your name"
+    }
+  ],
+  "files": [
+    {
+      "from": "templates/findings.json",
+      "to": "docs/security/findings.json"
+    }
+  ],
+  "claudeMdLine": "Security status lives in docs/security/findings.json; after any scan, vet, alert or decision, update it in the same turn (skill: security-review).",
+  "permissions": {
+    "allow": [],
+    "ask": [],
+    "deny": []
+  },
+  "needs": [],
+  "verify": [
+    {
+      "file": "docs/security/findings.json"
+    },
+    {
+      "skill": "security-review"
+    }
+  ]
+}

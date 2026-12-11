@@ -4,7 +4,7 @@ Welcome to the project docs. This is the landing page.
 
 ## Quick Links
 
-- [CLAUDE.md](../CLAUDE.md): Project overview, tech stack, commands, architecture
+- [CLAUDE.md](../CLAUDE.md): Always-on rules: checklists, stack, commands, security hard lines, and what to read before each kind of change
 - [TODO.md](../TODO.md): Active backlog and task tracking
 - [ops.sh](../ops.sh): Project CLI reference
 

@@ -1,0 +1,32 @@
+{
+  "id": "lessons",
+  "name": "Lessons",
+  "version": "0.1.1",
+  "summary": "Lessons kept in one evidence format (cue, change, evidence, verdict, confidence, undo) and an index read on demand, so they stay out of always-on files.",
+  "requires": {
+    "core": ">=2.0.0",
+    "addons": []
+  },
+  "asks": [],
+  "files": [
+    {
+      "from": "templates/docs/lessons/INDEX.md",
+      "to": "docs/lessons/INDEX.md"
+    }
+  ],
+  "claudeMdLine": "docs/lessons/INDEX.md lists lessons by cue; the lessons skill says when to open one and how to write one.",
+  "permissions": {
+    "allow": [],
+    "ask": [],
+    "deny": []
+  },
+  "needs": [],
+  "verify": [
+    {
+      "file": "docs/lessons/INDEX.md"
+    },
+    {
+      "skill": "lessons"
+    }
+  ]
+}

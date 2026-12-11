@@ -116,14 +116,14 @@ Open Claude Code in the project folder and run:
 
 This auto-fills CLAUDE.md with real project data, configures ops.sh, and populates TODO.md.
 
-## Step 8: Add shadcn/ui Components
+## Step 8: UI Components
 
-```bash
-# Add components you need (they go into components/ui/)
-pnpm dlx shadcn@latest add button card input select dialog
-pnpm dlx shadcn@latest add form label textarea toast
-pnpm dlx shadcn@latest add table tabs dropdown-menu popover
-```
+The common shadcn/ui primitives are already in `components/ui/` (button, input, select, dialog, table, tabs and more).
+`components/ui/SOURCES.md` lists where each came from.
+
+To add another one, copy it rather than running the shadcn CLI. The CLI installs its own dependencies outside your
+lockfile and writes whatever its registry serves at that moment. Copy the file from the `shadcn-ui/ui` repo at a pinned
+commit, change only its import lines, and add a row to `SOURCES.md`; the test run fails on any file without one.
 
 ## Step 9: Start Building
 

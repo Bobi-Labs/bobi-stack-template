@@ -1,0 +1,17 @@
+{
+  "updated": "YYYY-MM-DD",
+  "owner": "Your name",
+  "guarded": [
+    { "id": "g1", "group": "Secret files", "item": "Keys and password files cannot be read or edited by an assistant", "state": "on" },
+    { "id": "g2", "group": "Dangerous commands", "item": "Force pushes and drive-wide deletes are blocked; other deletes ask first", "state": "on" },
+    { "id": "g3", "group": "Where code goes", "item": "A push goes only to repos on your allow list", "state": "on" }
+  ],
+  "checks": [
+    { "id": "c1", "name": "Weekly secrets scan", "cadence": "weekly", "last_run": "YYYY-MM-DD", "result": "clean", "note": "" },
+    { "id": "c2", "name": "Tool vetting", "cadence": "before first use", "last_run": "YYYY-MM-DD", "result": "clean", "note": "" },
+    { "id": "c3", "name": "Dependency alerts", "cadence": "on alert", "last_run": "YYYY-MM-DD", "result": "attention", "note": "Example: 2 open alerts, updates wait 14 days" }
+  ],
+  "findings": [
+    { "id": "f1", "title": "Example finding", "severity": "medium", "status": "open", "where": "Example repo", "found": "YYYY-MM-DD", "next": "What happens next and who does it", "owner_decision": false }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "bobi-taskboard",
+  "version": "1.0.0",
+  "description": "A shared kanban board hosted as a Claude artifact, which agents and people both write to.",
+  "license": "MIT"
+}

@@ -16,7 +16,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    // next-themes sets the theme class before paint, so the html element differs from the server render.
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <Provider>{children}</Provider>
       </body>

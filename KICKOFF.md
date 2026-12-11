@@ -16,6 +16,10 @@
 
 ## Rules for the whole kickoff
 
+**The guard is on during setup too.** This folder carries the project's security baseline, so installs, deletes,
+pushes and repo creation ask for a yes, and some commands are refused outright. Say once, early, that these prompts
+are the safety rules working, and that answering them is their call.
+
 1. **One question at a time.** Ask, wait, act. Never a wall of questions.
 2. **Ask before you install anything or touch an existing folder.** Say what it is, why, and roughly how long it takes, then wait for yes. Install only from the sources named below (winget, Homebrew, apt, npm, the vendor's own site). The kickoff's own notes folder, `~/.bobi-stack`, needs no yes. Their projects folder and the new project need none either, once they have told you where projects go.
 3. **Never ask for a password, key, or token in chat.** Signing in happens in their browser or their own Terminal window. Keys go into a `.env.local` file they fill in themselves. If they paste a secret into chat anyway, tell them plainly to change it, and do not repeat it.
@@ -245,8 +249,8 @@ Save progress after each numbered step.
 4. **Name it.** Set `"name"` in `package.json` and `PROJECT_NAME` near the top of `ops.sh`.
 5. **Install and check.** `git init -b main`, `pnpm install`, `./ops.sh check`. It should pass. If it does not, fix it before going on; do not hand over a broken project.
 6. **Make `CLAUDE.md` theirs.** It is the briefing every future session reads first, so it should describe their project, not the template:
-   - replace every `{{PLACEHOLDER}}` (meanings in `docs/starting-a-new-project.md`, step 2). Database and domain ones become "Not yet" plus one line on when they will be filled in;
-   - **delete the opt-in parts this project does not use:** the "Drive CLI", "Test suite", "Role System" and "Two-tenant" sections, "Option B" under "Sharing images", and the `(opt-in)` lines in "Project Structure". A new project usually uses none of them;
+   - replace every `{{PLACEHOLDER}}`, in `CLAUDE.md` and in `docs/architecture.md` (meanings in `docs/starting-a-new-project.md`, step 2). Database and domain ones become "Not yet" plus one line on when they will be filled in;
+   - **delete the opt-in parts this project does not use:** the "Drive CLI", "Test suite" and "Option B" parts of `docs/opt-in-tools.md` (delete the file and its "Read before" line if none is left), and the "Role System" and "Two-tenant" sections and the `(opt-in)` lines in "Project Structure" in `docs/architecture.md`. A new project usually uses none of them;
    - the text calls "the operator" he, him, his and himself; change every one to their name or "they". **Never guess a gender**, even from their name;
    - "His words:" in "Answer first" introduces the template author's quote: make it "In the template author's words:", so it is not read as theirs;
    - delete the template blockquote at the top.
@@ -254,6 +258,15 @@ Save progress after each numbered step.
 8. **Memory.** Work out their Claude memory folder for this project: `~/.claude/projects/<slug>/memory/`, where the slug is the project's absolute path with **every character that is not a letter, digit or dash turned into a dash** (`C:\dev\bakery` becomes `C--dev-bakery`). Copy in the `feedback_*.md` files and `MEMORY.md` from `.claude/memory-templates/`. Then **write, don't copy,** three files from what you know: `session_history.md` (today's date, what was set up, what is next), `handoff_note.md` (starting with `lastWritten: <today>`, then where things stand and the next step; the session-end check looks for it), and `user_profile.md` (their name, the project, how technical they are). Fill `MEMORY.md` to list what is actually there. No file in the folder should still contain `{{`. Show the **memory** card.
 9. **First commit.** Commit with a clear message.
 10. **GitHub.** Show the **GitHub** card (if they saw it in phase 1, just the one-command line), then recommend a private repo now: "Right now this project exists only on this computer." Ask with buttons: `Yes, back it up on GitHub (Recommended)` and `Not yet`. On yes: `gh repo create <name> --private --source=. --push`. **On no:** say plainly that nothing is backed up off this machine yet, make "Put this project on GitHub (it is the only backup)" the first item under "Now" in `TODO.md`, and tell them the session-end check will remind them about the missing remote until then. That reminder is expected.
+11. **Let pushes through the guard.** The project's security baseline only lets `git push` go to repos listed in
+    `.claude/hooks/remotes.allow`, and no Claude session may write that file, so a session can never widen it. Make
+    it a checkpoint: they run one line in their own terminal, in the project folder, with their own GitHub account
+    or repo address (for example `https://github.com/<their-name>/`):
+    ```
+    echo "https://github.com/<their-name>/" > .claude/hooks/remotes.allow
+    ```
+    Then commit it. Until it exists, every push is blocked with a message that names this file, which is the guard
+    working, not a fault. If they said no to GitHub, add this step to the GitHub item in `TODO.md`.
 
 ## Phase 3: the keeper question (paths 2 and 3)
 
@@ -301,6 +314,30 @@ Tell them how to use it: "When something affects more than one project, open Cla
 
 Do not build what they do not need. When you skip something, say so: "You don't need X yet; here's when you would."
 
+## Phase 3b: add-ons (path 3)
+
+Add-ons are optional extras that live in the new project's `addons/` folder. Each one is a few files, a skill and
+one line in `CLAUDE.md`, and each comes out again cleanly. `addons/README.md` says exactly what installing does.
+
+1. In the new project, run `./ops.sh addons list`. If it lists nothing, say "No add-ons in this version" and go on.
+2. Show each add-on as one line, its name and summary, and ask with a multi-select which they want. Recommend from
+   what you know: what the project is for, and whether they chose a keeper in phase 3. Say that none is a fine answer
+   and that any can be added later with one command.
+3. For each one they picked, read its `addon.json` and ask its `asks` questions, one at a time. Offer what you
+   already know as the default: their name, the project's name, the keeper's folder. These are names and labels
+   only. If a question seems to want a password or key, stop and tell them it goes in `.env.local`, never in setup.
+4. If any picked add-on lists `permissions.allow`, explain each rule in plain words (what it lets Claude do without
+   asking) and wait for a yes before adding `--allow-permissions`. `ask` and `deny` rules only make Claude more
+   careful, so just mention them.
+5. Install and check: `./ops.sh addons install <id> <id> --set key=value ...`, then `./ops.sh addons verify`.
+   **Verify must pass before you go on.** If it fails, read what it names and fix or remove that add-on.
+6. Commit, including `.bobi/addons.lock.json`: it records what is installed, so a teammate's copy matches.
+7. **Mods are separate:** they change Claude Code itself and install as plugins, listed in the README's Add-ons
+   section. Mention them in one line. If they want one, show the exact `claude plugin` lines and run them only on
+   their yes, one at a time.
+8. Save the chosen add-ons and their answers in the progress file. On resume, run the same install again: it is
+   safe to run twice and changes nothing that is already in place.
+
 ## Phase 4: the pre-mortem (paths 2 and 3)
 
 Teach the habit by doing it once. Say:
@@ -324,7 +361,7 @@ Point out three things, one line each, with where they live in `CLAUDE.md`:
 3. If they use VS Code, open the project in it (`code <path>`).
 4. Give them the **what you have now** card, and attach the FAQ PDF again (`assets/kickoff/bobi-stack-faq.pdf`) if they haven't saved it. The card covers:
    - where the project is (and the keeper, if one was set up);
-   - what was installed;
+   - what was installed, including any add-ons and how to remove one (`./ops.sh addons remove <id>`);
    - what is left for them, if anything (a skipped sign-in, GitHub if they said no);
    - **exactly what to say next time**: the project's own words if it has them (path 1), otherwise "Open Claude in `<path>` and say: let's pick up where we left off."
 5. Mark the progress file complete. Tell them `~/bobi-stack-kickoff` and `~/.bobi-stack` can both be deleted now, or kept for reference.
