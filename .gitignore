@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Temp working files (env pulls, diagnostic scripts, scratch)
 .tmp/
+
+# Chime spoken-name clips (bobi-mod-chime), local only
+.claude/chime/

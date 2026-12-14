@@ -55,6 +55,17 @@ cp .env.example .env.local
 # NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbG...
 ```
 
+Then tell Supabase where its email links may send people, or confirming an account and resetting a password
+won't finish signing anyone in:
+
+1. Go to **Authentication → URL Configuration**.
+2. Set **Site URL** to your live address, for example `https://your-app.com`. Use `http://localhost:3000` until
+   you have one.
+3. Under **Redirect URLs**, add `http://localhost:3000/**` and `https://your-app.com/**`. The `/**` matters: the
+   links go to `/auth/callback` with the page to return to on the end.
+
+Email confirmation is on by default, so a new account gets a link to confirm before it can sign in.
+
 ## Step 4: Connect Vercel
 
 ```bash
