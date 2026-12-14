@@ -8,7 +8,20 @@
   and optional add-ons you pick at setup.
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-c46a3c" alt="Licence: MIT"></a>
+  <a href="https://github.com/Bobi-Labs/bobi-stack-template/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0-38844a" alt="Release: v2.0"></a>
+  <img src="https://img.shields.io/badge/runs%20locally-no%20account%20needed-6b4a3a" alt="Runs locally, no account needed">
+</p>
+
 ---
+
+## What's in it
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/stack-dark.svg">
+  <img src="assets/readme/stack-light.svg" alt="The layers of Bobi Stack, top to bottom. Your app, in app/ and components/. Seven add-ons picked at setup, in addons/. The rules the agent reads first: CLAUDE.md and 13 skills in .claude/skills/. Guard rails: .claude/settings.json with 57 deny and 20 ask rules, and the guard-bash.sh and guard-files.sh hooks. The core: Next.js 16, Supabase, TanStack and shadcn/ui, with lib/data-state.ts, lib/mutation-result.ts and lib/dates.ts." width="100%">
+</picture>
 
 ## See it running
 
@@ -20,14 +33,44 @@ pnpm install
 ```
 
 Open [localhost:3000/states](http://localhost:3000/states). It runs on generated data, so it needs no database or
-account. You get:
+account.
 
-- **Data states:** a sortable, searchable, paginated table showing the six states a list can be in.
-- **Forms:** where a database error lands on the field it belongs to, not in a toast.
-- **Dates:** a calendar date stored as `2026-12-07` and a booking stored in UTC. A time the clocks skip is refused,
-  and the page finds your device's next clock change so you can try it.
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/readme/app-data-states-dark.png">
+        <img src="assets/readme/app-data-states-light.png" alt="The Data states screen: a switch between the six states a list can be in, above a task table with search, a status filter, sortable columns and pages.">
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/readme/app-field-error-dark.png">
+        <img src="assets/readme/app-field-error-light.png" alt="The invite dialog after sending taken@example.com: the email field is outlined in red with the server's answer under it, Already in use. Try a different one.">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td><b>Data states.</b> A sortable, searchable, paginated table, and a switch through the six states a list can
+    be in.</td>
+    <td><b>Forms.</b> Send <code>taken@example.com</code> and the server's answer lands on the email field, where you
+    are looking.</td>
+  </tr>
+</table>
 
-Ctrl+K opens the command menu.
+**Dates** is the third screen: a calendar date stored as `2026-12-07` and a booking stored in UTC. A time the clocks
+skip is refused, and the page finds your device's next clock change so you can try it. Ctrl+K opens the command menu.
+
+## How you build with it
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/loop-dark.svg">
+  <img src="assets/readme/loop-light.svg" alt="The build loop in six steps. You ask in plain words. Claude reads CLAUDE.md and the skills for the task. It writes code and tests on the typed data layer. Guards check every command before it runs. Checks run: ./ops.sh check and ./ops.sh test. You approve the push, which only goes to repos in remotes.allow. The next task starts a fresh session that reads the same rules." width="100%">
+</picture>
+
+Every session starts from the same briefing, so the tenth session works to the same rules as the first. The guards sit
+between Claude and your machine: a rule pattern or a hook checks each command before it runs, and a push waits for
+your yes.
 
 ## Why it's built this way
 
@@ -88,10 +131,12 @@ claude plugin marketplace add Bobi-Labs/mods
 claude plugin install bobi-mod-prompt-bobi@bobi-labs --scope project
 claude plugin install bobi-mod-usage-band@bobi-labs --scope project
 claude plugin install bobi-mod-theme@bobi-labs --scope project
+claude plugin install bobi-mod-chime@bobi-labs --scope project
 ```
 
 Prompt-Bobi refines a prompt before it is sent, the usage band shows the day's share of your usage limit in the
-status line, and the theme sets the Bobi Labs palette. Turn one off with `claude plugin disable <name>`, or remove
+status line, and the theme sets the Bobi Labs palette. Chime plays a sound for each project when Claude finishes or
+needs you; while it is on, the template's own done sound stays quiet. Turn one off with `claude plugin disable <name>`, or remove
 it with `claude plugin uninstall <name>`.
 
 ## Set it up
@@ -139,3 +184,5 @@ Zod, date-fns, react-day-picker and pnpm. Built on Claude Code.
 ## License
 
 The code is [MIT](LICENSE), copyright 2026 Bobi Labs. The licence covers the code, not the Bobi Labs name or logo.
+
+Built by [Bobi Labs](https://bobilabs.dev).

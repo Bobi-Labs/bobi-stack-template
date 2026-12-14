@@ -4,6 +4,15 @@
 
 input=$(cat)
 
+# The Chime mod plays its own sound when Claude finishes. If it is switched on
+# for this project, stay quiet so nobody hears two sounds. The most specific
+# settings file that names Chime decides: local, then project, then user.
+for f in "$CLAUDE_PROJECT_DIR/.claude/settings.local.json" "$CLAUDE_PROJECT_DIR/.claude/settings.json" "$HOME/.claude/settings.json"; do
+  [ -f "$f" ] || continue
+  if grep -Eq '"bobi-mod-chime@bobi-labs"[[:space:]]*:[[:space:]]*true' "$f"; then exit 0; fi
+  if grep -Eq '"bobi-mod-chime@bobi-labs"[[:space:]]*:[[:space:]]*false' "$f"; then break; fi
+done
+
 # Check for python
 PYTHON=""
 if command -v python3 &>/dev/null; then
