@@ -57,7 +57,10 @@ addons/<id>/
 
 Rules:
 
-- **Content-free.** No real names, projects, paths, figures or keys. `./ops.sh check` fails on them.
+- **Content-free.** No real names, projects, paths, figures or keys. `./ops.sh check` fails on them. A word list
+  can't catch prose about a person, though: a comment that describes how one real owner works passes every grep.
+  So before an add-on is first published, someone reads every file it ships, comments included, and rewrites any
+  passage about a real person or setup into terms that fit anyone.
 - **No hooks and no runnable files in skills or commands.** Anything that runs code (a hook, a status line, a
   panel) is a Claude Code plugin instead: it installs with `claude plugin install`, after a security review of its
   code. Scripts the add-on's skill tells the agent to run go under `templates/`, with a narrow `allow` rule for
