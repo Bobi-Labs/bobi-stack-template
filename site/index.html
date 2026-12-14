@@ -79,7 +79,6 @@
   .plant { width: 100%; max-width: 460px; justify-self: center; }
   .plant text { font-family: var(--mono); font-size: 13px; fill: var(--muted); }
   .plant .lit { fill: var(--pad); }
-  .plant .unlit { fill: none; stroke: var(--muted); stroke-width: 3; }
   .plant .stem, .plant .trace { stroke: var(--ink); fill: none; }
   .plant .stem { stroke-width: 8; stroke-linecap: round; }
   .plant .trace { stroke-width: 7; }
@@ -106,7 +105,6 @@
   .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: 22px minmax(150px, 220px) 1fr; gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .row .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--pad); transform: translateY(2px); }
-  .row .dot.unlit { background: none; border: 3px solid var(--muted); }
   .row .name { font-family: var(--mono); font-size: 15px; }
   .row .what { color: var(--muted); }
 
@@ -163,16 +161,16 @@
   <div class="wrap">
     <section class="hero">
       <div>
-        <p class="eyebrow">by Bobi Labs · MIT · built on Claude Code · v2.0</p>
+        <p class="eyebrow">by Bobi Labs · MIT · built on Claude Code · v2.1</p>
         <h1>Build with Claude Code, <em>safely</em>, from the first session.</h1>
         <p class="lede">A working Next.js and Supabase app, the rules an agent reads first, and add-ons you pick at setup.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/Bobi-Labs/bobi-stack-template">Start from GitHub</a>
-          <a class="btn ghost" href="https://github.com/Bobi-Labs/bobi-stack-template/releases/tag/v2.0.0">What's new in 2.0</a>
+          <a class="btn ghost" href="https://github.com/Bobi-Labs/bobi-stack-template/releases/tag/v2.1.0">What's new in 2.1</a>
         </div>
       </div>
 
-      <svg class="plant" viewBox="0 0 440 560" role="img" aria-label="The core as a stem, with each add-on branching to a lit pad, sign-in still unlit, and your app as the leaf at the top">
+      <svg class="plant" viewBox="0 0 440 560" role="img" aria-label="The core as a stem, with sign-in and each add-on branching to a lit pad, and your app as the leaf at the top">
         <path class="leaf" d="M220 96C220 52 194 20 154 18C154 60 178 94 220 96Z"/>
         <text x="236" y="58">your app</text>
         <path class="stem" d="M220 540V100"/>
@@ -184,7 +182,7 @@
         <path class="trace" d="M220 294H288V272"/><circle class="lit" cx="288" cy="262" r="8.5"/><text x="306" y="267">security-view</text>
         <path class="trace" d="M220 250H152V228"/><circle class="lit" cx="152" cy="218" r="8.5"/><text x="134" y="223" text-anchor="end">tutor</text>
         <path class="trace" d="M220 206H288V184"/><circle class="lit" cx="288" cy="174" r="8.5"/><text x="306" y="179">lessons</text>
-        <path class="trace" d="M220 162H152V140" opacity="0.55"/><circle class="unlit" cx="152" cy="130" r="8.5"/><text x="134" y="135" text-anchor="end">sign-in, coming</text>
+        <path class="trace" d="M220 162H152V140"/><circle class="lit" cx="152" cy="130" r="8.5"/><text x="134" y="135" text-anchor="end">sign-in</text>
       </svg>
     </section>
     <p class="more"><a href="#what"><span>More below ↓</span></a></p>
@@ -196,7 +194,7 @@
       <h2>A core that works on day one, and <em>add-ons</em> you choose.</h2>
       <p class="intro">Clone it, run it, and open <code>/states</code>: it runs on generated data, so it needs no database or account to see.</p>
       <div class="three">
-        <div class="card"><h3>Screens to copy</h3><p>A table that shows six honest data states, forms that put a database error on its field, an app shell with a Ctrl+K menu, and dates that survive time zones.</p></div>
+        <div class="card"><h3>Screens to copy</h3><p>Sign-in, sign-up and password reset, a table that shows six honest data states, forms that put a database error on its field, an app shell with a Ctrl+K menu, and dates that survive time zones.</p></div>
         <div class="card"><h3>Rules read first</h3><p><code>CLAUDE.md</code> briefs every session: verification, security, row-level security pitfalls. Thirteen skills add conventions when they're needed.</p></div>
         <div class="card"><h3>Add-ons at setup</h3><p><code>./ops.sh addons</code> installs, checks and removes them. Safe to run twice, it never overwrites your edits and never runs add-on code.</p></div>
       </div>
@@ -208,7 +206,6 @@
         <li class="row"><span class="dot" aria-hidden="true"></span><span class="name">security-view</span><span class="what">What is guarded, what is checked, and what waits on the owner.</span></li>
         <li class="row"><span class="dot" aria-hidden="true"></span><span class="name">tutor</span><span class="what">Teaches one subject over weeks: a map of ideas, spaced reviews, a cheat sheet.</span></li>
         <li class="row"><span class="dot" aria-hidden="true"></span><span class="name">lessons</span><span class="what">Lessons learned in one format, with an index read on demand.</span></li>
-        <li class="row"><span class="dot unlit" aria-hidden="true"></span><span class="name">sign-in</span><span class="what">Coming: sign in, sign up and password reset, with the app shell guarded.</span></li>
       </ul>
     </div>
   </section>

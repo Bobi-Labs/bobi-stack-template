@@ -1,11 +1,26 @@
 # Changelog
 
-Date-keyed, hand-written, one entry per meaningful change. **Not semver.** bobi-stack is a clone-and-fill scaffold with no version-pinned consumers, so it is not tagged or released (see "Deferred by design" at the bottom for the rationale, so it does not get re-litigated).
+Date-keyed, hand-written, one entry per meaningful change. Releases are tagged on GitHub (`v2.0.0`, `v2.1.0`), with short notes; this file holds the detail.
 
 A downstream project reads this to decide whether a pattern is worth re-pulling. Keep entries about *what changed and why it matters to a project built on this*, not commit-by-commit detail.
 
-Since 2.0, `package.json` carries a core version (`2.0.0`). It exists so an add-on can say which core it needs; the
-scaffold itself is still not tagged or released.
+`package.json` carries the core version (`2.1.0`), so an add-on can say which core it needs.
+
+## 2026-12-14: Bobi Stack 2.1
+
+**Sign-in.** A project started from this now has email and password accounts on Supabase, tested end to end against
+a real Supabase with email confirmation on.
+
+- **Screens.** Sign-in, sign-up with email confirmation, password reset and sign-out, plus an account menu in the app
+  shell. A signed-out visitor goes to sign-in and comes back to the page they asked for.
+- **Safe by default.** Messages never say whether an email has an account, including signing up with one that does.
+  Redirects only stay on this site. Without Supabase keys, development runs the example screens in demo mode, and a
+  production build refuses to serve protected screens rather than leaving them open.
+- **Setup.** `docs/new-project-setup.md` now covers Supabase's Site URL and Redirect URLs. **In a hosted project, set
+  both before anyone signs up**, or the email links won't sign anyone in.
+- **Lint tools patched.** cross-spawn 7.1.2 and minimatch 11.0.8 close five advisories in the development tools.
+- **Kickoff in the brand.** The welcome pictures and FAQ match the Bobi Stack brand, and the welcome no longer
+  claims sign-in before it existed.
 
 ## 2026-12-11: Bobi Stack 2.0
 
@@ -269,5 +284,5 @@ Initial scaffold built out.
 
 Recorded so a future session does not re-decide these from scratch. Revisit only if the stated condition changes.
 
-- **Semver tags, `make release-*` targets, tag-triggered release CI, build artifacts, marketing site.** bobi-stack is clone-and-fill with no version-pinned consumers, so this release machinery would be process for its own sake. **Revisit if** bobi-stack becomes a genuinely published, version-pinned artifact.
+- **`make release-*` targets, tag-triggered release CI, build artifacts.** Revisited at 2.0: add-ons now name the core version they need, so releases are tagged and the site exists. A release is still a tag and short notes, made by hand; the machinery would be process for its own sake. **Revisit if** releases come more than about once a month.
 - **PR/issue templates, commitlint, branch protection as config, Dependabot.** Useful at team scale. bobi-stack has a single maintainer. The commit convention in `CLAUDE.md` plus CI is the proportionate amount of structure for now. **Revisit if** more than one person regularly commits here.

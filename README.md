@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-c46a3c" alt="Licence: MIT"></a>
-  <a href="https://github.com/Bobi-Labs/bobi-stack-template/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0-38844a" alt="Release: v2.0"></a>
+  <a href="https://github.com/Bobi-Labs/bobi-stack-template/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/release-v2.1-38844a" alt="Release: v2.1"></a>
   <img src="https://img.shields.io/badge/runs%20locally-no%20account%20needed-6b4a3a" alt="Runs locally, no account needed">
 </p>
 
