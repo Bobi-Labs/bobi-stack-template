@@ -97,6 +97,24 @@ claim below points at the file that backs it.
 
 The app itself is plain Next.js and Supabase. The Claude Code layer lives in `CLAUDE.md` and `.claude/`.
 
+## Sign-in
+
+Email and password accounts on Supabase, working once you add your project's keys.
+
+- **Screens.** Sign-in, sign-up with email confirmation, and password reset, in
+  [`app/(auth)/`](app/%28auth%29), with the forms in [`components/auth/`](components/auth). Sign-out sits in the app
+  shell's account menu, [`components/shell/account-menu.tsx`](components/shell/account-menu.tsx).
+- **Guarded screens.** [`lib/auth/require-signed-in.ts`](lib/auth/require-signed-in.ts) sends a signed-out visitor
+  to sign-in and back to the page they asked for, [`proxy.ts`](proxy.ts) keeps the session fresh, and email links
+  land on [`app/auth/callback/route.ts`](app/auth/callback/route.ts).
+- **Safe by default.** Messages never say whether an email has an account
+  ([`lib/auth/auth-errors.ts`](lib/auth/auth-errors.ts)), and redirects stay on this site
+  ([`lib/auth/safe-next.ts`](lib/auth/safe-next.ts)). Without keys, development opens the example screens in demo
+  mode, and a production build refuses to serve protected screens.
+- **One setup step.** In your Supabase project, set the Site URL and Redirect URLs before anyone signs up, or the
+  email links won't sign anyone in. [`docs/new-project-setup.md`](docs/new-project-setup.md#step-3-create-supabase-project)
+  has the exact values.
+
 ## Add-ons
 
 Optional, picked during setup, and removable. Each is a few files, a skill and one line in `CLAUDE.md`; an add-on
