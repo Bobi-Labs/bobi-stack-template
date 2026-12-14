@@ -1,30 +1,31 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<title>bobi-stack FAQ</title>
+<title>Bobi Stack FAQ</title>
 <style>
+  @import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&family=Geist+Mono:wght@400;500&display=block");
   @page{size:A4;margin:16mm 15mm}
-  :root{--ink:#0f172a;--muted:#475569;--accent:#0f766e;--rule:#e2e8f0;
-    --mono:"Cascadia Code","SF Mono",Consolas,monospace;--sans:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+  :root{--ink:#2b1610;--muted:#6b4a3a;--accent:#934522;--rule:#cdb7a0;
+    --mono:"Geist Mono","Cascadia Code",Consolas,monospace;--sans:"Familjen Grotesk","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
   body{font-family:var(--sans);color:var(--ink);font-size:10.5pt;line-height:1.5;margin:0}
   header{border-bottom:2px solid var(--accent);padding-bottom:10px;margin-bottom:14px}
-  .brand{font-family:var(--mono);font-weight:700;font-size:22pt;letter-spacing:-.5px}
+  .brand{font-family:var(--sans);font-weight:700;font-size:24pt;letter-spacing:-.5px}
   .brand span{color:var(--accent)}
   .sub{color:var(--muted);margin-top:2px}
-  h2{font-family:var(--mono);font-size:11pt;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:18px 0 6px}
+  h2{font-family:var(--mono);font-size:11pt;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:18px 0 6px;break-after:avoid}
   .q{break-inside:avoid;margin:0 0 9px}
   .q b{display:block}
-  .q p{margin:2px 0 0;color:#1e293b}
+  .q p{margin:2px 0 0;color:#3d2219}
   ul{margin:4px 0 0 18px;padding:0}
   li{margin:1px 0}
-  code{font-family:var(--mono);font-size:9.5pt;background:#f1f5f9;padding:0 3px;border-radius:3px}
+  code{font-family:var(--mono);font-size:9.5pt;background:#efe3d4;padding:0 3px;border-radius:3px}
   footer{margin-top:16px;color:var(--muted);font-size:9pt;border-top:1px solid var(--rule);padding-top:8px}
 </style></head>
 <body>
-<header><div class="brand">bobi<span>-stack</span> FAQ</div>
+<header><div class="brand">Bobi <span>Stack</span> FAQ</div>
 <div class="sub">Short answers for your first weeks. Your Claude can answer any of these too; this is the version to keep.</div></header>
 
 <h2>The basics</h2>
-<div class="q"><b>What is bobi-stack?</b><p>A ready-made web project (Next.js, Supabase and TypeScript, already wired together), and a way of working with Claude that lasts: a briefing file, memory and checklists, so Claude picks up where you left off.</p></div>
+<div class="q"><b>What is Bobi Stack?</b><p>A ready-made web project (Next.js, Supabase and TypeScript, already wired together), and a way of working with Claude that lasts: a briefing file, memory and checklists, so Claude picks up where you left off.</p></div>
 <div class="q"><b>What is a box?</b><p>A Claude chat that owns one job: one project, or one kind of work. It has a folder and a log, so it outlives any single conversation.</p></div>
 <div class="q"><b>What is <code>CLAUDE.md</code>?</b><p>The briefing every Claude session in your project reads first: what the project is, its rules, and how you like to work.</p></div>
 <div class="q"><b>What is Claude's memory here?</b><p>Private notes Claude keeps for each project on your computer, not in the project: decisions, preferences, what's next.</p></div>
@@ -50,5 +51,5 @@
 <div class="q"><b>Something looks broken?</b><p>Tell Claude what you saw. It checks before saying something is fixed, and says so plainly when it isn't sure.</p></div>
 <div class="q"><b>How do I change how all this works?</b><p>Ask. It's all plain files you can read: <code>CLAUDE.md</code>, the docs folder, and your keeper's logs.</p></div>
 
-<footer>bobi-stack &middot; Bobi Labs &middot; the same answers live in <code>docs/FAQ.md</code> in your project.</footer>
+<footer>Bobi Stack &middot; Bobi Labs &middot; the same answers live in <code>docs/FAQ.md</code> in your project.</footer>
 </body></html>

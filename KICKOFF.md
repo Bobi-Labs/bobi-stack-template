@@ -60,7 +60,7 @@ you ran on the way in, before the progress check's result, before asking their n
 still comes first, and "Looks like we started this before..." comes right after it.
 
 **With a file-display tool** (the desktop app), show these, in this order:
-1. `assets/social-preview.png` (render): the bobi-stack banner.
+1. `assets/brand/social-preview.png` (render): the Bobi Stack card.
 2. `assets/kickoff/welcome.png` (render): what it is, how it helps, how the work is organised, what happens now, and
    the FAQ.
 3. `assets/kickoff/bobi-stack-faq.pdf` (attach), with one line: "Here's your FAQ to keep. It answers the usual
@@ -71,9 +71,9 @@ HEAD`]._"
 
 **With no file-display tool** (a terminal), send this text instead, as a quote block:
 
-> **Welcome to bobi-stack.** A head start on a real app, and a way of working with Claude that keeps long projects on
+> **Welcome to Bobi Stack.** A head start on a real app, and a way of working with Claude that keeps long projects on
 > track.
-> 1. **What it is:** a ready-made web project, with the database, sign-in and screens already wired, plus a briefing,
+> 1. **What it is:** a ready-made web project, with the database and screens already wired, plus a briefing,
 >    memory and checklists for Claude.
 > 2. **How it helps your work:** Claude picks up where you left off, pushes back when something's a bad idea, and
 >    checks its own work before it says "done".
@@ -252,7 +252,7 @@ Save progress after each numbered step.
    - replace every `{{PLACEHOLDER}}`, in `CLAUDE.md` and in `docs/architecture.md` (meanings in `docs/starting-a-new-project.md`, step 2). Database and domain ones become "Not yet" plus one line on when they will be filled in;
    - **delete the opt-in parts this project does not use:** the "Drive CLI", "Test suite" and "Option B" parts of `docs/opt-in-tools.md` (delete the file and its "Read before" line if none is left), and the "Role System" and "Two-tenant" sections and the `(opt-in)` lines in "Project Structure" in `docs/architecture.md`. A new project usually uses none of them;
    - delete the template blockquote at the top.
-7. **Replace `README.md` entirely** with a short one: the project name, their one or two sentences, `./ops.sh dev` to run it, and "Built on bobi-stack." The template's README describes the template, so none of it belongs here. **Replace `TODO.md`** with a "Now" list of their real first steps, including the "soon" items from step 2. (The pre-mortem, in phase 4, goes above it.)
+7. **Replace `README.md` entirely** with a short one: the project name, their one or two sentences, `./ops.sh dev` to run it, and "Built on Bobi Stack." The template's README describes the template, so none of it belongs here. **Replace `TODO.md`** with a "Now" list of their real first steps, including the "soon" items from step 2. (The pre-mortem, in phase 4, goes above it.)
 8. **Memory.** Work out their Claude memory folder for this project: `~/.claude/projects/<slug>/memory/`, where the slug is the project's absolute path with **every character that is not a letter, digit or dash turned into a dash** (`C:\dev\bakery` becomes `C--dev-bakery`). Copy in the `feedback_*.md` files and `MEMORY.md` from `.claude/memory-templates/`. Then **write, don't copy,** three files from what you know: `session_history.md` (today's date, what was set up, what is next), `handoff_note.md` (starting with `lastWritten: <today>`, then where things stand and the next step; the session-end check looks for it), and `user_profile.md` (their name, the project, how technical they are). Fill `MEMORY.md` to list what is actually there. No file in the folder should still contain `{{`. Show the **memory** card.
 9. **First commit.** Commit with a clear message.
 10. **GitHub.** Show the **GitHub** card (if they saw it in phase 1, just the one-command line), then recommend a private repo now: "Right now this project exists only on this computer." Ask with buttons: `Yes, back it up on GitHub (Recommended)` and `Not yet`. On yes: `gh repo create <name> --private --source=. --push`. **On no:** say plainly that nothing is backed up off this machine yet, make "Put this project on GitHub (it is the only backup)" the first item under "Now" in `TODO.md`, and tell them the session-end check will remind them about the missing remote until then. That reminder is expected.
