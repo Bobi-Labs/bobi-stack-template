@@ -93,5 +93,6 @@ Use `/new-query` to scaffold all files automatically:
 - **Queries run client-side**, so RLS auto-filters results
 - **No raw SQL**: use the Supabase SDK fluent API
 - Throw on Supabase errors and let TanStack Query handle error state
+- Each attempt times out after 10 seconds (`QUERY_TIMEOUT_MS` in `hooks/use-client-query.ts`) and is retried once, so a hung request ends in the failed state. Raise it there for a query that is slow on purpose
 - Run `./ops.sh gen-types` after schema changes
 - Run `./ops.sh test` after adding/changing queries
