@@ -152,8 +152,8 @@ claude plugin install bobi-mod-theme@bobi-labs --scope project
 claude plugin install bobi-mod-chime@bobi-labs --scope project
 ```
 
-Prompt-Bobi refines a prompt before it is sent, the usage band is a small gauge above the message box with the day's share of your usage limit
-against a daily budget, and the theme sets the Bobi Labs palette. Chime plays a sound for each project when Claude finishes or
+Prompt-Bobi refines a prompt before it is sent, the usage band is a small gauge above the message box that shows whether the week's usage is on pace
+with a daily budget you set, and the theme sets the Bobi Labs palette. Chime plays a sound for each project when Claude finishes or
 needs you; while it is on, the template's own done sound stays quiet. Turn one off with `claude plugin disable <name>`, or remove
 it with `claude plugin uninstall <name>`.
 
