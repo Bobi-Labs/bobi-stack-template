@@ -12,7 +12,7 @@ reason is lost gets dropped by the first session that finds it inconvenient.
 ## The tree
 
 ```
-                       OPERATOR ({{OPERATOR_NAME}})
+                       {{OPERATOR}}
                               |
                  KEEPER  ·  {{KEEPER_REPO}}
                  owns: arbitration, security, paths, the
@@ -62,16 +62,16 @@ session boundary is dirty state of unknown provenance for the next session.
 
 ## Rule 2: triage before escalating
 
-Every finding is tagged before it reaches the operator.
+Every finding is tagged before it reaches {{OPERATOR}}.
 
 | Tag | Meaning | Who acts |
 |---|---|---|
-| `needs-operator` | Money, risk appetite, a click in a third-party dashboard, anything client-facing | Operator |
+| `needs-operator` | Money, risk appetite, a click in a third-party dashboard, anything client-facing | {{OPERATOR}} |
 | `needs-keeper` | Cross-repo, or it changes a shared assumption | Keeper |
 | `self-serve` | The session can just do it | The session |
 
-A session that cannot decide which tag applies has a `needs-keeper` question, not an
-operator question.
+A session that cannot decide which tag applies has a `needs-keeper` question, not a
+question for {{OPERATOR}}.
 
 ## Rule 3: the scaffold is upstream of everything
 
@@ -99,7 +99,7 @@ plainly.
 
 **The inverse also holds:** a new work order does NOT require a new chat. The box's open
 session claims it unless that session is genuinely degrading. Per-batch fresh-chat habits
-are a working preference, not tree law, and the operator should never have to open a chat
+are a working preference, not tree law, and {{OPERATOR}} should never have to open a chat
 just to get filed work built.
 
 ## Rule 6: the keeper arbitrates, and says so out loud

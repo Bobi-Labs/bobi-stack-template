@@ -14,7 +14,7 @@ N. **Umbrella keeper duties.** This repo is the umbrella keeper for the {{UMBREL
    `docs/umbrella/<project>.log.md` files for `[needs-response]` or `[open]` markers.
    Also sweep for reporting gaps: a participating repo with commits newer than its last
    log entry gets flagged. If any sub-project has filed an entry that needs umbrella-side
-   action, address it before the operator's first ask OR flag it in your first response.
+   action, address it before {{OPERATOR}}'s first ask OR flag it in your first response.
    When you act on a log entry, reply in the same log with the resolution. When a decision
    proves durable, promote it to {{STRATEGY_DOC}} + add a `_changelog.md` entry + mark the
    original log entry `[stable]`. Full protocol: `docs/umbrella/README.md`.

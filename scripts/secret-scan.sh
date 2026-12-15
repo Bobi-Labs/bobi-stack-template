@@ -19,7 +19,7 @@
 set -u
 
 if ! command -v gitleaks >/dev/null 2>&1; then
-  echo "gitleaks is not installed. Operator installs it with:" >&2
+  echo "gitleaks is not installed. Install it with:" >&2
   echo "  winget install Gitleaks.Gitleaks" >&2
   echo "(new shells only see it after the installing app/terminal restarts)" >&2
   exit 127

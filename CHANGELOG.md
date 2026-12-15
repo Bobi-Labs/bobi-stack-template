@@ -98,7 +98,7 @@ Fixes the dry runs surfaced in the template itself:
 - **pnpm installs with npm,** since newer Node no longer ships corepack; Homebrew's `node@22` is avoided
   because it is not put on the PATH.
 - **`.gitattributes`** keeps shell scripts LF in every checkout.
-- **The recipes name the operator with a placeholder,** not one operator's handle.
+- **The recipes name the owner with a placeholder,** not one person's handle.
 - `CLAUDE.md` says Next 16, not 14+.
 
 ## 2026-10-17
@@ -107,8 +107,8 @@ Agents that agree too easily, and builds nobody stress-tested before starting.
 
 - **New in CLAUDE.md: "Hold your position."** Pushing back once and folding on the second exchange is
   the same failure as never pushing back. Make the case with evidence and the cost of being wrong;
-  change your view when the evidence changes, not when the operator repeats himself; when persuaded,
-  say what persuaded you; tell the operator when he is wrong. The decision stays his.
+  change your view when the evidence changes, not when the owner repeats themself; when persuaded,
+  say what persuaded you; tell the owner when they are wrong. The decision stays theirs.
 
 - **New in CLAUDE.md: "Run a pre-mortem before a big build."** Assume it shipped and failed, list
   why, fix the causes that are cheap to prevent now.
@@ -117,7 +117,7 @@ Agents that agree too easily, and builds nobody stress-tested before starting.
   between boxes has a settlement path.** Boxes defer to each other the way a model defers to its
   user, so agreement looks settled when nobody checked. A disagreeing box makes its case; a proposal
   is answered with what was checked, never "taken" alone; two rounds, then structure goes to the
-  keeper, plans go to the operator, and when the keeper is a party a fresh one-off session rules on
+  keeper, plans go to the owner, and when the keeper is a party a fresh one-off session rules on
   the two written cases.
 
 - **Next 16.2.12 to 16.3.8, pnpm 10.15.1 to 10.34.7.** 16.3.6 is the floor for the September
@@ -142,7 +142,7 @@ a session-end step for recurring obligations.
   work many repos. **Explicitly skippable for single-box projects**, and says so in its first line.
   Six load-bearing rules (one repo one owner with carve-outs *named*; walls ship with a sanctioned
   channel or get breached by necessity; seams where the file is a channel and not an owner; one
-  operator board written directly by every box; aggregators read the newest entry and both marker
+  owner's board written directly by every box; aggregators read the newest entry and both marker
   forms; two boxes in one repo need a seat qualifier on every shared instruction). Ends with the
   failure catalogue it was built from, one line per incident, so the rules read as earned.
 
@@ -165,11 +165,11 @@ back-ported from a two-week window on a live estate where each lesson cost somet
 scaffold's previous entry was 2026-07-30, so everything below was being re-learned by hand in every
 project built on it.
 
-- **New: "Working with the operator".** Answer first and put detail in a file, because a reply that
+- **New: "Working with the owner".** Answer first and put detail in a file, because a reply that
   buries its conclusion in paragraph four costs the reader the time it took to find it. Anything the
-  operator must do himself carries **numbered steps to execute** with exact paths and commands, a
+  owner must do themself carries **numbered steps to execute** with exact paths and commands, a
   statement of what you verified safe, and an observable finished-when: a handoff explaining *why* but
-  not *how* hands him the research on top of the work, when you already did that research. Open items
+  not *how* hands them the research on top of the work, when you already did that research. Open items
   **name the question, never the owner**, because "X owes a decision" is a phantom that still looks
   legitimate nine days later.
 
@@ -186,7 +186,7 @@ project built on it.
 
 - **New: "Security"**, with `docs/SECURITY-DECISIONS.md` as its companion. **Triage by role, not by
   count** - skipping that step does not create noise, it *inverts priority*, proven when thirty
-  harmless findings reached the operator as an emergency while a credential reaching client personal
+  harmless findings reached the owner as an emergency while a credential reaching client personal
   data sat twelve days. **Probe, do not classify**: rule class decides how hard you look, never
   whether a finding is real, since the most serious credential in that estate was a plaintext password
   filed under the scanner's noisiest rule. Never infer liveness from a token's own `exp` (two
@@ -216,7 +216,7 @@ Onboarding and orchestration overhaul, driven by a week of running a fifteen-box
 - **README gains a "Start here" section.** Five ordered steps, each assuming the one above it. Also corrected a stale claim: the scaffold ships Next 16 and React 19, not Next 14.
 - **[Multi-session orchestration](docs/recipes/multi-session-orchestration.md) rewritten to the chat tree.** Boxes rather than chats (a box is a directory plus a log, and outlives any conversation), three tiers with a confidentiality wall between client work and everything else, sub-keepers earned at two or more concurrent chats rather than granted by default, flat disk layout for a mechanical reason (per-repo memory is keyed to a path-derived slug, so moving a repo orphans its history), and the six rules with their reasoning inline.
 - **New starter templates.** `CHAT-TREE.template.md` (the constitution, adopt at three or more participants) and `chat-standup-prompts.template.md` (one paste-ready kickoff prompt per box, which turns out to be the most-used file in a live tree).
-- **The `Waiting on Bees:` line is now mandatory on every log entry.** Imperative one-liners for the operator, maximum three, or the word "nothing". Thorough sessions write thorough conclusions, and a human reading six of them cannot tell a report from a request; this line is the extract, and the keeper aggregates them into one "who needs what" on demand.
+- **The `Waiting on <name>:` line is now mandatory on every log entry.** Imperative one-liners for the owner, maximum three, or the word "nothing". Thorough sessions write thorough conclusions, and a human reading six of them cannot tell a report from a request; this line is the extract, and the keeper aggregates them into one "who needs what" on demand.
 - **Seams.** Where one box writes daily under conventions another box owns, routing every routine question through the keeper is pure latency. A seam is a keeper-opened file with a strict subject boundary where two boxes talk directly: conventions, never cases, and nothing crossing the client wall carries client specifics.
 - **Three failure modes added to the recipe**, each from a real incident: committed is not shipped (work stacks in front of undeployed code, so cost and surprise grow with the gap), a credential in a private repo is exposed to every collaborator it ever had and only rotation fixes it, and a verification that cannot fail proves nothing (break it deliberately, confirm it catches that, restore).
 
@@ -250,11 +250,11 @@ Four scaffold defects reported by the bobi-suite extraction, each reproduced bef
 
 ## 2026-07-14
 
-- **Umbrella pattern becomes a first-class opt-in** (operator call, upgrading yesterday's recipe-only treatment). README gains a "Scaling up: many repos, many sessions" section describing the master-chat + pointed-worker-chat model, when to adopt, and when to deliberately skip. New `docs/recipes/umbrella-starter/` ships copy-paste adoption files: genericized protocol README, per-project log template (with entry + work-order formats inline), decisions-changelog template, and CLAUDE.md blocks for keeper vs participant repos. The recipe doc gains an "Adopting it" section wiring these together. Still NOT default scaffold: nothing activates in a clone (no CLAUDE.md block, no `docs/umbrella/`) until a project copies the starters in; single-repo projects remain untouched by design. The log-entry wire format originally kept em-dash separators as a deliberate carve-out, on the grounds that it was machine-scannable structure rather than prose. That carve-out was retired on 2026-07-24: the no-dash rule is absolute, with no structural exemption. The templates now use a colon after the date and commas between fields. Entries already written in the live umbrella logs are append-only history and stay as they are.
+- **Umbrella pattern becomes a first-class opt-in** (owner's call, upgrading yesterday's recipe-only treatment). README gains a "Scaling up: many repos, many sessions" section describing the master-chat + pointed-worker-chat model, when to adopt, and when to deliberately skip. New `docs/recipes/umbrella-starter/` ships copy-paste adoption files: genericized protocol README, per-project log template (with entry + work-order formats inline), decisions-changelog template, and CLAUDE.md blocks for keeper vs participant repos. The recipe doc gains an "Adopting it" section wiring these together. Still NOT default scaffold: nothing activates in a clone (no CLAUDE.md block, no `docs/umbrella/`) until a project copies the starters in; single-repo projects remain untouched by design. The log-entry wire format originally kept em-dash separators as a deliberate carve-out, on the grounds that it was machine-scannable structure rather than prose. That carve-out was retired on 2026-07-24: the no-dash rule is absolute, with no structural exemption. The templates now use a colon after the date and commas between fields. Entries already written in the live umbrella logs are append-only history and stay as they are.
 
 ## 2026-07-13
 
-- **Recipe added: multi-session orchestration** (`docs/recipes/multi-session-orchestration.md`, first entry in a new `docs/recipes/` dir). Actions the `[idea-only]` umbrella-protocol candidate from `backport-candidates.md` at exactly the treatment that entry prescribed: a documented situational method, explicitly NOT standardized into the scaffold. Operator-requested after the pattern carried a multi-repo marketing build-out. Adds the parts the original candidate predated: the master-chat + pointed-worker-chat session hierarchy, the work-order entry format, context-window hygiene (pointed same-tree chats exhaust context slower and stay more accurate), and the failure modes (reporting gaps, stale status markers, keeper resolution rights). Single-repo projects should keep ignoring all of it.
+- **Recipe added: multi-session orchestration** (`docs/recipes/multi-session-orchestration.md`, first entry in a new `docs/recipes/` dir). Actions the `[idea-only]` umbrella-protocol candidate from `backport-candidates.md` at exactly the treatment that entry prescribed: a documented situational method, explicitly NOT standardized into the scaffold. Requested by the owner after the pattern carried a multi-repo marketing build-out. Adds the parts the original candidate predated: the master-chat + pointed-worker-chat session hierarchy, the work-order entry format, context-window hygiene (pointed same-tree chats exhaust context slower and stay more accurate), and the failure modes (reporting gaps, stale status markers, keeper resolution rights). Single-repo projects should keep ignoring all of it.
 
 ## 2026-05-17
 

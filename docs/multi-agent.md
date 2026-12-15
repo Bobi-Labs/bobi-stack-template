@@ -41,14 +41,14 @@ not to either box — which means an aggregator attributing a seam entry to "who
 first" mis-routes it. Attribute by the entry's own `from X` line, and take the **last** one, because
 seam files accumulate replies.
 
-### 4. One board for everything that needs the operator, written by every box directly
+### 4. One board for everything that needs the owner, written by every box directly
 
-Keeper-relay for operator tasks was tried and rejected as pure friction: it added a hop, and the hop
+Keeper-relay for the owner's tasks was tried and rejected as pure friction: it added a hop, and the hop
 added latency and loss. Every box writes the shared board directly, with the write shape (board,
 category, priority, title-as-imperative-action, steps-to-execute) defined once in the estate's
 coordination doc.
 
-**The filter for what becomes a card:** only he can do it, it gates work, and it will not be answered
+**The filter for what becomes a card:** only the owner can do it, it gates work, and it will not be answered
 in the normal back-and-forth of an open chat. A question in dialogue is not a card — until it has
 gone unanswered long enough to block, at which point it becomes one.
 
@@ -56,9 +56,9 @@ gone unanswered long enough to block, at which point it becomes one.
 
 **The read half matters as much as the write half.** Boxes read the board at session start and stop
 re-asking for work that is already done — a list that reports finished work as pending gets ignored
-exactly as fast as one that misses open work. Completion is a row state **only the operator sets**;
+exactly as fast as one that misses open work. Completion is a row state **only the owner sets**;
 nobody deletes rows, nothing resurrects Done, and dedup is by normalised title so the same ask never
-accumulates as three cards. Any older per-log "waiting on the operator" line is a courtesy pointer,
+accumulates as three cards. Any older per-log "waiting on the owner" line is a courtesy pointer,
 not a tracking system; the board is the queue.
 
 ### 5. The aggregator reads the newest entry, and both marker forms
@@ -84,9 +84,9 @@ every sibling log in the estate.
 - **No cross-chatter.** A box talks to its own log, the shared board, and its seams. It does not
   message other boxes directly, quote their logs, or answer on their behalf. Anything that needs
   another box goes through the keeper relay or a sanctioned seam.
-- **"The operator will carry it" is a pending state, not a completion.** If a message to another box
-  travels via the operator's hands, the item stays open in your log until the receiving box's log
-  shows it arrived. Operators drop things; that is not a fault, it is a property of the channel.
+- **"The owner will carry it" is a pending state, not a completion.** If a message to another box
+  travels via the owner's hands, the item stays open in your log until the receiving box's log
+  shows it arrived. People drop things; that is not a fault, it is a property of the channel.
 - **Check-ins are cheap; silence is not clear.** A box with an open item that has not logged in days
   reads as dark, and the keeper's sweep flags it. If nothing changed, say nothing changed — one line
   closes the question.
@@ -135,7 +135,7 @@ nobody checked. Agreement nobody earned is worse than open disagreement, because
   is not an answer.
 - **Two rounds at most, then it settles:**
   - **Structural questions go to the keeper.**
-  - **Plans and product calls go to the operator,** with both cases side by side on one page so he
+  - **Plans and product calls go to the owner,** with both cases side by side on one page so they
     can decide fast.
   - **When the keeper is itself a party,** it can't judge its own case. A fresh, one-off session gets
     only the two written cases and rules. It has no stake in the code or the idea, which is the
@@ -147,6 +147,6 @@ Each rule above maps to a real incident. Kept here as one-liners so the rules re
 than theoretical: an urgent platform-credential item missed by a first-match aggregator; a taxes
 entry attributed to the financials box by a first-`from` regex; a guest seat reading every sibling
 log because the host checklist said to; a wall breached by a box that needed what it walled off; an
-operator carrying a message that never arrived; a keeper-relay board design rejected by the operator
+owner carrying a message that never arrived; a keeper-relay board design rejected by the owner
 as friction before it shipped; and a platform name invented in relay and repeated into the record —
 which is why relays carry verdicts with evidence, and why the record cites sources.

@@ -31,7 +31,7 @@ This folder is the coordination layer between Claude Code sessions running in di
 
 ## Why this exists
 
-Multi-repo work means decisions made in one Claude session need to propagate to others. Without a coordination layer, the operator becomes the only courier, re-explaining architecture pivots across chats. This folder is the persistent, async, git-tracked communication primitive that lets sessions coordinate without polling, daemons, or MCP servers.
+Multi-repo work means decisions made in one Claude session need to propagate to others. Without a coordination layer, you become the only courier, re-explaining architecture pivots across chats. This folder is the persistent, async, git-tracked communication primitive that lets sessions coordinate without polling, daemons, or MCP servers.
 
 The pattern: **canonical truth lives in `{{STRATEGY_DOC}}`** (rewritten when decisions stabilize), but **conversations happen in the log files** (append-only, dated, attributed). When a decision proves durable, the keeper promotes it and marks the log entry `[stable]`.
 
@@ -42,7 +42,7 @@ After the repo's own CLAUDE.md session-start checklist:
 1. **Read `{{STRATEGY_DOC}}`** in the keeper repo if you haven't this session: it's the umbrella truth.
 2. **Read `docs/umbrella/_changelog.md`** in the keeper repo, last ~10 entries.
 3. **Read your own log file**, last ~10 entries. Look for `[needs-response]` or `[open]` markers.
-4. **If anything's open or unanswered:** address it before the operator's first ask, OR flag it in your first response.
+4. **If anything's open or unanswered:** address it before {{OPERATOR}}'s first ask, OR flag it in your first response.
 
 The keeper's Claude reads ALL project log files at session start, and additionally sweeps for **reporting gaps**: any participating repo whose git history is newer than its last log entry gets flagged.
 

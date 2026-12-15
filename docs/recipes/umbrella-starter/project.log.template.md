@@ -24,10 +24,10 @@ Entry format:
 **What changed:** ...
 **Why:** ...
 **Asks of <other project>:** concrete asks, or "none, FYI".
-**Waiting on {{OPERATOR}}:** imperative one-liners for the operator, max three, or "nothing".
+**Waiting on {{OPERATOR}}:** imperative one-liners for {{OPERATOR}}, max three, or "nothing".
 **Status:** [open] | [needs-response] | [resolved] | [stable]
 
-The Waiting on {{OPERATOR}} line is mandatory on every entry. It is the operator-action extract:
+The Waiting on {{OPERATOR}} line is mandatory on every entry. It is the extract of what {{OPERATOR}} must do:
 what THIS entry needs from the human, stated as things they can do, capped at three. It
 exists because thorough sessions write thorough conclusions and a human reading six of
 them cannot tell a report from a request. Keeper-facing asks do not go here; they stay in
@@ -37,7 +37,7 @@ Work-order format (keeper delegating a build to this project's next session):
 
 ## YYYY-MM-DD WORK ORDER: <title> (from <keeper>, the keeper repo)
 
-<Decision context: what the operator approved, one paragraph.>
+<Decision context: what {{OPERATOR}} approved, one paragraph.>
 
 **What:** <the deliverable>
 **Spec:** <schema, routes, constraints, naming rules, out-of-scope>

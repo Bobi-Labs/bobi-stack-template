@@ -1,13 +1,13 @@
 # Security decisions: check here BEFORE escalating a credential finding
 
 **Read this file the moment you find a credential, key, token or password.** Not at session start,
-not later: at the moment of the finding, before writing a word to the operator.
+not later: at the moment of the finding, before writing a word to the owner.
 
 ## Why this file exists
 
 **A finding with no recorded verdict is a novel finding every single time.**
 
-This pattern was created after an operator was asked to rotate something several times a week across
+This pattern was created after an owner was asked to rotate something several times a week across
 a fleet of projects and called it what it was: a time sink. The cause was not agent indiscipline. It
 was structural, and every part of it will recur in any project without this file:
 

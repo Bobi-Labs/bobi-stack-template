@@ -2,7 +2,7 @@
 
 **Situational, opt-in.** A single-repo project does not need any of this; the
 session-START/END checklists and `check-integrity` already cover the single-repo case.
-Reach for this recipe when one operator runs **multiple coordinated repos through multiple
+Reach for this recipe when you run **multiple coordinated repos through multiple
 Claude sessions** and cross-session knowledge loss starts costing real rework. Field-tested
 across a fifteen-box tree spanning products, a client engagement, and personal projects.
 
@@ -36,7 +36,7 @@ shared.
 Three tiers:
 
 ```
-                        OPERATOR
+                          YOU
                            |
                     KEEPER (one repo)
                     owns: arbitration, security, paths,
@@ -72,10 +72,10 @@ Six, each earned by something going wrong.
    when it writes into a sub-project it MUST file an entry naming the commits.
    *Two carve-outs:* a sub-project commits its own log entries into the keeper repo, and,
    for shared-database projects, its own claimed migration files. Nothing else.
-2. **Triage before escalating.** Every finding is tagged before it reaches the operator:
+2. **Triage before escalating.** Every finding is tagged before it reaches you:
    `needs-operator` (money, risk appetite, a click in someone else's dashboard),
    `needs-keeper` (cross-repo or changes a shared assumption), or `self-serve`. A session
-   that cannot pick a tag has a `needs-keeper` question, not an operator question.
+   that cannot pick a tag has a `needs-keeper` question, not a question for you.
 3. **The scaffold is upstream of everything, so it gets stricter rules.** It is copied into
    every new project, so anything in it propagates silently. Never client-identifying
    content. Write the lesson, never the specifics. A recipe naming a real deployment is a
@@ -100,7 +100,7 @@ needs to execute without archaeology:
 ```markdown
 ## YYYY-MM-DD: WORK ORDER, <title>, from <keeper> (keeper)
 
-<Decision context: what the operator approved, in one paragraph.>
+<Decision context: what you approved, in one paragraph.>
 
 **What:** <the deliverable>
 **Spec:** <schema, routes, constraints, naming rules, out-of-scope>
@@ -109,18 +109,18 @@ needs to execute without archaeology:
 
 Reply here when landed with <the specific facts the keeper needs back>.
 
-**Waiting on <operator>:** nothing.
+**Waiting on <your name>:** nothing.
 **Status:** [needs-response], awaiting a <project> session to claim.
 ```
 
-The operator then says little more than "check your log and claim it."
+You then say little more than "check your log and claim it."
 
-## The "Waiting on <operator>" line
+## The "Waiting on <your name>" line
 
-Every entry ends with one, named for whoever the operator is:
+Every entry ends with one, named for you:
 
 ```markdown
-**Waiting on <operator>:** rotate the database password in the dashboard.
+**Waiting on <your name>:** rotate the database password in the dashboard.
 ```
 
 Imperative one-liners, maximum three, or the literal word "nothing". It exists because
@@ -128,8 +128,8 @@ thorough sessions write thorough conclusions, and a human reading six of them ca
 what is a report from what is a request. Keeper-facing asks do not go here; they stay in the body.
 
 **Scope demotion (2026-08-10): this line is a courtesy pointer, not a tracking system.** Once the
-estate runs a shared operator board (see `docs/multi-agent.md`, rule 4), anything that genuinely
-needs the operator goes on the board as a card with steps-to-execute, and this line at most points
+estate runs a shared board for you (see `docs/multi-agent.md`, rule 4), anything that genuinely
+needs you goes on the board as a card with steps-to-execute, and this line at most points
 at it. The board is the queue; a "waiting" line that only lives in a log is where asks go to be
 forgotten.
 

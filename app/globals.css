@@ -123,3 +123,19 @@
     scroll-padding-top: calc(3.5rem + env(safe-area-inset-top));
   }
 }
+
+/*
+ * Someone who asks their device for less motion gets none: dialogs, menus and toasts appear without sliding or
+ * zooming, skeletons stop pulsing and spinners stand still. Durations shrink to almost nothing rather than to none,
+ * so a component that waits for its animation to end before closing still closes.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
