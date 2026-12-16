@@ -20,7 +20,7 @@ carry the old one.
 
 ## The lanes
 
-Three to start — Inbox, Doing, Done — because a board people have to configure before they can use it does not
+Three to start, Inbox, Doing and Done, because a board people have to configure before they can use it does not
 get used. Lanes live in the board's own store rather than in the page, so they can be added and retired without
 republishing anything. Retiring a lane leaves its cards where they are: a card shows on the board only when
 neither it nor its lane is archived.

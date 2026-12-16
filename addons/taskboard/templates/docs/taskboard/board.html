@@ -5,99 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taskboard</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap');
   /* Deliberately not the AI default (near-black page, one bright accent, glow
      cards). This is a planning board: warm paper in light, cool slate in dark,
      and the only colour that carries meaning is the lane, the needs-you flag
      and an unanswered ping. Everything else is ink on board. */
-  :root{
-    --paper:#f4f1ea; --board:#ece7dc; --card:#fffdf8; --ink:#241f1a;
-    --ink-soft:#6b625a; --rule:#d8d0c2; --rule-strong:#b9ae9b;
-    --flag:#b4341f; --flag-bg:#fbe9e5; --flag-ink:#fff;
-    --ping:#7a4a00; --ping-bg:#fbf0dc; --ping-ink:#fff;
-    --focus:#2f6f8f;
-    --radius:5px;
-    --shadow:0 1px 0 rgba(36,31,26,.06), 0 1px 3px rgba(36,31,26,.08);
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --paper:#14181d; --board:#1a1f26; --card:#222932; --ink:#e7ecf2;
-      --ink-soft:#97a3b2; --rule:#2e3742; --rule-strong:#44505e;
-      --flag:#ff8f76; --flag-bg:#3a211b; --flag-ink:#2a1008;
-      --ping:#f0b457; --ping-bg:#352a14; --ping-ink:#231905;
-      --focus:#6fb6d8;
-      --shadow:0 1px 0 rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.35);
-    }
-  }
-  :root[data-theme="dark"]{
-    --paper:#14181d; --board:#1a1f26; --card:#222932; --ink:#e7ecf2;
-    --ink-soft:#97a3b2; --rule:#2e3742; --rule-strong:#44505e;
-    --flag:#ff8f76; --flag-bg:#3a211b; --flag-ink:#2a1008;
-    --ping:#f0b457; --ping-bg:#352a14; --ping-ink:#231905;
-    --focus:#6fb6d8;
-    --shadow:0 1px 0 rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.35);
-  }
+    /* The palette lives in the LEDGER block at the foot of this sheet. It was
+     once declared twice, here in an older set of values and there in the new
+     ones, which is an invitation to edit the copy that does not win. The copy
+     here is gone; every one of its sixteen variables is redefined below, each
+     checked before removal and the whole page re-diffed after. */
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{
-    background:var(--paper); color:var(--ink); min-height:100vh;
-    font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
+  body{background:var(--paper); color:var(--ink); min-height:100vh; font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased}
   .wrap{max-width:1400px;margin:0 auto;padding:18px 16px 56px}
 
   /* top bar */
-  header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  h1{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:650}
-  .sub{color:var(--ink-soft);font-size:13px}
+  header{display:flex; flex-wrap:wrap}
+  h1{margin:0}
   .spacer{flex:1 1 auto}
-  .btn{
-    font:inherit;font-size:13px;color:var(--ink);background:var(--card);
-    border:1px solid var(--rule-strong);border-radius:var(--radius);
-    padding:7px 11px;min-height:36px;cursor:pointer;
-  }
+  .btn{font:inherit; border:1px solid var(--rule-strong); min-height:36px; cursor:pointer}
   .btn:hover{border-color:var(--ink-soft)}
   .btn:active{transform:translateY(1px)}
-  .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+  .btn[aria-pressed="true"]{border-color:var(--ink)}
   .btn.danger{color:var(--flag);border-color:var(--flag)}
   .btn:disabled{opacity:.4;cursor:default}
   :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
   /* banner: the board in one glance */
-  .banner{
-    background:var(--board);border:1px solid var(--rule);border-radius:var(--radius);
-    padding:12px 14px;margin-bottom:14px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;
-  }
-  .stat{display:flex;flex-direction:column;gap:2px;flex:none}
+  .banner{border-radius:var(--radius); margin-bottom:14px; gap:20px; flex-wrap:wrap; align-items:center}
+  .stat{flex-direction:column; gap:2px; flex:none}
   .stat b{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
   .stat span{font-size:11px;color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase}
   .stat.hot b{color:var(--flag)}
   .stat.warm b{color:var(--ping)}
-  .banner .say{flex:1 1 220px;font-size:13px;color:var(--ink-soft);min-width:0}
+  .banner .say{flex:1 1 220px; min-width:0}
 
   /* lanes */
-  nav.lanes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--rule);padding-bottom:12px}
-  .lane-btn{
-    font:inherit;font-size:13px;cursor:pointer;background:transparent;color:var(--ink-soft);
-    border:1px solid transparent;border-radius:var(--radius);padding:8px 12px;min-height:40px;
-    display:inline-flex;align-items:center;gap:8px;
-  }
-  .lane-btn:hover{color:var(--ink);background:var(--board)}
-  .lane-btn[aria-current="true"]{color:var(--ink);background:var(--board);border-color:var(--rule-strong);font-weight:600}
-  .dot{width:9px;height:9px;border-radius:2px;flex:none}
-  .count{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-soft)}
+  nav.lanes{display:flex; flex-wrap:wrap}
+  .lane-btn{font:inherit; cursor:pointer; min-height:40px; display:inline-flex; align-items:center; gap:8px}
+  .lane-btn[aria-current="true"]{border-color:var(--rule-strong)}
+  .dot{width:9px; height:9px; border-radius:2px; flex:none}
   .lane-btn[aria-current="true"] .count{color:var(--ink)}
   .filters{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
-  .filters .flabel{font-size:11px;color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase}
-  .chip{
-    padding:5px 10px;border-radius:999px;border:1px solid var(--rule);background:none;
-    color:var(--ink-soft);font:inherit;font-size:12px;cursor:pointer;line-height:1.2
-  }
-  .chip:hover{color:var(--ink);background:var(--board)}
-  .chip[aria-pressed="true"]{
-    color:var(--ink);background:var(--board);border-color:var(--rule-strong);font-weight:600
-  }
-  .chip[aria-pressed="true"].c-high{border-color:var(--flag);color:var(--flag)}
+  .chip{padding:5px 10px; border:1px solid var(--rule); background:none; font:inherit; cursor:pointer; line-height:1.2}
+  .chip:hover{color:var(--ink)}
+  .chip[aria-pressed="true"]{font-weight:600}
+  .chip[aria-pressed="true"].c-high{border-color:var(--flag)}
   /* The filter row sits at the end of the lane nav on a wide screen and drops
      onto its own line on a narrow one, where margin-left:auto would otherwise
      shove it against the right edge of a half-empty row. */
@@ -109,22 +63,18 @@
   /* Buttons and counts keep their words whole; only the name field gives way. */
   .lrow .btn{flex:none;white-space:nowrap}
   .lrow .lcount{flex:none;white-space:nowrap;font-size:12px;color:var(--ink-soft)}
-  .needs-pip{
-    font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;
-    background:var(--flag-bg);color:var(--flag);border-radius:999px;padding:1px 6px;
-  }
+  .needs-pip{font-variant-numeric:tabular-nums; border-radius:999px}
 
   /* columns */
-  .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+  .cols{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start}
   @media (max-width:980px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .col{background:var(--board);border:1px solid var(--rule);border-radius:var(--radius);padding:10px;min-height:120px}
   /* On a phone the columns stack, so an empty one is pure cost: it pushes the
      card that matters below a screenful of nothing. An empty column is its
      heading and nothing else.
 
      ⚠️ This block MUST stay below the .col rule above. It sat above it, and
      both are specificity 0-1-0, so the later .col won and min-height:120px
-     applied at every width — the override read as present in the source and
+     applied at every width: the override read as present in the source and
      was dead in the browser. Measured, not assumed: getComputedStyle said
      120px on a 390px viewport. A media query is not more specific than the
      rule it is overriding. */
@@ -135,15 +85,12 @@
     .col.is-empty h2{margin-bottom:2px}
     .col.is-empty .empty{display:none}
   }
-  .col.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
-  .col h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:2px 2px 10px;display:flex;gap:8px}
-  .col h2 .n{margin-left:auto;font-variant-numeric:tabular-nums}
+  .col.drop{border-color:var(--focus); box-shadow:inset 0 0 0 1px var(--focus)}
+  .col h2{display:flex; gap:8px}
+  .col h2 .n{margin-left:auto; font-variant-numeric:tabular-nums}
 
   /* cards */
-  .card{
-    background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--lane,var(--rule-strong));
-    border-radius:var(--radius);padding:10px;margin-bottom:8px;box-shadow:var(--shadow);cursor:grab;
-  }
+  .card{border-left:3px solid var(--lane,var(--rule-strong)); margin-bottom:8px; cursor:grab}
   .card:focus-within{outline:2px solid var(--focus);outline-offset:1px}
   .card.flagged{border-color:var(--flag)}
   .card.dragging{opacity:.45;cursor:grabbing}
@@ -156,27 +103,20 @@
   button.t:hover{text-decoration:underline;text-underline-offset:2px}
   /* A note exists because the task was not clear on its own, so show the start
      of it on the face rather than hiding every word behind a click. */
-  .ex{
-    font-size:12px;color:var(--ink-soft);margin:-2px 0 7px;line-height:1.45;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-    overflow-wrap:anywhere;
-  }
-  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--ink-soft)}
-  .tag{border:1px solid var(--rule-strong);border-radius:3px;padding:1px 5px;white-space:nowrap}
-  .tag.p-high{color:var(--flag);border-color:var(--flag)}
-  .tag.you{background:var(--flag);color:var(--flag-ink);border-color:var(--flag);font-weight:650}
-  .tag.ping{background:var(--ping);color:var(--ping-ink);border-color:var(--ping);font-weight:650}
+  .ex{margin:-2px 0 7px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere}
+  .meta{display:flex; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft)}
+  .tag{white-space:nowrap}
+  .tag.p-high{border-color:var(--flag)}
+  .tag.you{background:var(--flag); color:var(--flag-ink); border-color:var(--flag); font-weight:650}
+  .tag.ping{background:var(--ping); border-color:var(--ping)}
   /* Only a real link is dressed as one. A source is usually a file path,
      which is not clickable, so it must not underline or react to hover. */
-  .src{color:var(--ink-soft);text-decoration:none;overflow-wrap:anywhere}
+  .src{color:var(--ink-soft); text-decoration:none; overflow-wrap:anywhere}
   a.src{text-decoration:underline;text-underline-offset:2px}
   a.src:hover{color:var(--ink)}
-  .moves{display:flex;gap:4px;margin-top:8px;align-items:center}
-  .mv{
-    font:inherit;font-size:11px;line-height:1;cursor:pointer;background:transparent;color:var(--ink-soft);
-    border:1px solid var(--rule);border-radius:3px;min-width:34px;min-height:30px;
-  }
-  .mv:hover:not(:disabled){color:var(--ink);border-color:var(--ink-soft)}
+  .moves{display:flex; align-items:center}
+  .mv{font:inherit; font-size:11px; line-height:1; cursor:pointer; background:transparent; border:1px solid var(--rule); min-width:34px; min-height:30px}
+  .mv:hover:not(:disabled){border-color:var(--ink-soft)}
   .mv:disabled{opacity:.3;cursor:default}
 
   /* detail dialog */
@@ -233,7 +173,7 @@
   /* states */
   .note{border:1px dashed var(--rule-strong);border-radius:var(--radius);padding:18px;color:var(--ink-soft);font-size:13.5px}
   .note strong{color:var(--ink);font-weight:600}
-  .empty{color:var(--ink-soft);font-size:12.5px;padding:8px 2px;font-style:italic}
+  .empty{color:var(--ink-soft); font-style:italic}
   .err{border-color:var(--flag);color:var(--flag)}
   .err.note{margin-bottom:14px}
   .dismiss{background:none;border:1px solid currentColor;border-radius:6px;color:inherit;
@@ -246,6 +186,412 @@
     .btn:active{transform:none}
   }
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LEDGER. The look of this board, folded into one block.
+
+   It sits at the end of the sheet on purpose: last in the cascade, so it wins
+   at equal specificity without !important anywhere, and a fork can replace the
+   whole block without touching a rule above it.
+
+   The rules it cancelled HAVE now come out: 95 declarations and 6 rules left
+   empty. Each removal was provable rather than eyeballed, because the Ledger
+   block re-declares that exact property on a textually identical selector
+   later in the sheet at equal specificity, with no !important anywhere, so
+   the later rule had already won, in every state, including the dialogs and
+   narrow widths no screenshot reaches.
+
+   What was deliberately NOT touched: anything inside an @media block, and any
+   selector that merely matches the same elements rather than matching
+   textually. Both are cases where "later wins" needs an argument, and a
+   cleanup is the wrong place to make one.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The palette, mapped onto the board's own token names.
+
+   These are placeholder values. Replace them with your own palette: the
+     board reads only the token names below, never the colours themselves.
+     type    Familjen Grotesk (display and interface), Newsreader (reading)
+   Values below are copied from globals.css, never eyeballed or re-picked.
+   Where the board needs a token the brand does not define, it is DERIVED from
+   brand values with color-mix rather than invented.
+
+   The board's names happen to line up almost one for one with the system
+   aliases globals.css already publishes (--paper, --ink, --rule), which is why
+   this file is a mapping and not a redesign.
+
+   Two notes worth keeping:
+
+   1. The brand's light ground is clay (#efe3d4), and globals.css says in a
+      comment that this is deliberately "not cream". That matters here: the
+      board's old light ground was #f4f1ea, which is the generated-design
+      default cream almost to the hex. Moving to the brand fixes that by
+      accident of being a real system.
+
+   2. Terracotta is described as the system's RARE accent. On this board the
+      rarest thing that matters is "only you can move this", so that is what it
+      is spent on, and on nothing else. Lane colours stay as they are: they
+      are identity, not emphasis, and the brand does not legislate them.
+   ────────────────────────────────────────────────────────────────────────── */
+
+
+:root{
+  --brand-sans:"Familjen Grotesk", system-ui, sans-serif;
+  --brand-serif:"Newsreader", Georgia, serif;
+
+  /* LIGHT: the print's clay paper */
+  --paper:#efe3d4;
+  --board:#e4d3be;        /* --secondary */
+  --card:#e8d9c6;         /* --card */
+  --ink:#2b1610;          /* --foreground, the brown ink */
+  --ink-soft:#6b4a3a;     /* --muted-foreground */
+  --rule:#cdb7a0;         /* --border */
+  --rule-strong:color-mix(in srgb, #cdb7a0 55%, #2b1610);
+
+
+/* ── The accent splits in two, and the brand already did the work ─────────
+   Measured, not assumed. Terracotta is a DRAWING colour: as small text it is
+   4.47:1 on the dark ground and 4.22:1 on clay, both under AA, and nothing
+   at all clears 4.5 as text on a light terracotta fill. globals.css only ever
+   promises 4.5 for --success/--warning/--info/--danger, not for --mark.
+
+   So the accent is used two ways:
+     --flag        leaf. Bars, edges, borders. UI, not text, so 3:1 applies
+                   and 4.47 clears it comfortably.
+     --flag-text   the same hue pushed until it carries text: these are the
+                   brand's own --danger values, which are the leaf darkened on
+                   clay (5.29:1) and lightened on brown (7.75:1). Borrowed for
+                   their colour, not their meaning: nothing here is an error.
+     --flag-solid  a fill that has text sitting on it, with --flag-ink on top.
+
+   The palette this came from grew a --mark-text token for exactly this case,
+   so --flag-text and --flag-solid carry ITS values and no --danger value is
+   left here. That matters beyond tidiness: --danger means "error", and a card
+   that needs a person is not an error.
+   Verified rather than taken on word: every one of those contrast figures
+   reproduces to the hundredth, and the light fill was re-measured before
+   reuse (clay on it is 5.33:1; brown ink on it is 2.54:1, so the fill keeps
+   clay text, not ink). */
+
+  --flag:#a8532c;         /* --brand-leaf, light. Bars and edges only. */
+  --flag-text:#934522;    /* --mark-text, light: 5.33 ground / 4.87 card / 4.61 muted */
+  --flag-solid:#934522;   /* same token as a fill; clay text on it is 5.33:1 */
+  --flag-bg:color-mix(in srgb, #a8532c 15%, #e8d9c6);
+  --flag-ink:#efe3d4;     /* --destructive-foreground */
+
+  --ping:#7d5200;         /* --warning, light */
+  --ping-bg:color-mix(in srgb, #7d5200 15%, #e8d9c6);
+  --ping-ink:#efe3d4;
+
+  --focus:#2b1610;        /* --ring */
+}
+
+/* DARK: the brownprint, bone ink on Van Dyke brown.
+   Same two-part guard the board already uses, so a viewer's saved pick still
+   beats their device setting. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#2b1610;
+    --board:#3a1f16;      /* --secondary / --muted */
+    --card:#24110b;       /* --card, one step into the page */
+    --ink:#e9d6bf;        /* --foreground, bone */
+    --ink-soft:#c9a98c;   /* --muted-foreground */
+    --rule:#5a3424;       /* --border */
+    --rule-strong:color-mix(in srgb, #5a3424 55%, #e9d6bf);
+
+    --flag:#c46a3c;       /* --mark / --brand-leaf, dark. Bars and edges only. */
+    --flag-text:#d47a4a;  /* --mark-text, dark: 5.45 ground / 5.76 card / 4.82 muted */
+    --flag-solid:#c46a3c; /* --mark-foreground on it is 4.96:1 */
+    --flag-bg:color-mix(in srgb, #c46a3c 22%, #24110b);
+    --flag-ink:#1c0c05;   /* --mark-foreground */
+
+    --ping:#f2c46b;       /* --warning, dark */
+    --ping-bg:color-mix(in srgb, #f2c46b 18%, #24110b);
+    --ping-ink:#231905;
+
+    --focus:#e9d6bf;      /* --ring */
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#2b1610;
+  --board:#3a1f16;
+  --card:#24110b;
+  --ink:#e9d6bf;
+  --ink-soft:#c9a98c;
+  --rule:#5a3424;
+  --rule-strong:color-mix(in srgb, #5a3424 55%, #e9d6bf);
+
+  --flag:#c46a3c;
+  --flag-text:#d47a4a;
+  --flag-solid:#c46a3c;
+  --flag-bg:color-mix(in srgb, #c46a3c 22%, #24110b);
+  --flag-ink:#1c0c05;
+
+  --ping:#f2c46b;
+  --ping-bg:color-mix(in srgb, #f2c46b 18%, #24110b);
+  --ping-ink:#231905;
+
+  --focus:#e9d6bf;
+}
+
+/* ── The lane colours are NOT handled here, and cannot be ────────────────
+   They live in the database, one per lane (lanes/<id>.colour), and reach the
+   page as inline styles. No stylesheet can touch them, so this skin leaves
+   them exactly as they were, and as they were they are cool blues, teals
+   and purples picked against the old slate palette. On clay and brown they
+   read as borrowed from another system.
+
+   Changing them is a data change, not a design change: six writes. Whether to
+   is a real question and the owner's to answer, because their job is to be
+   told apart from one another, and six warm hues inside one family are harder
+   to tell apart than six that roam the wheel. */
+
+body{ font-family:var(--brand-sans) }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   LEDGER. The board's visual rules, kept in one block so a fork can replace
+   the look without touching behaviour.
+
+   The idea: this is a roster of who owes what, not a wall of cards. So the
+   frames go, type carries the structure, and the ONLY filled thing on the
+   whole page is a card that needs you. You triage it in two minutes on a
+   phone; everything that is not that question gets quieter.
+
+   What it deliberately removes, each one a thing a generated board does by
+   default:
+     · the stat tiles (big number, small ALL-CAPS label), since the sentence
+       underneath already says it better, in words you read at a glance
+     · ALL-CAPS tracked-out headings, on columns, stats and the filter label
+     · the card frame: border + radius + shadow on every card equally
+     · the "needs you" pill, which repeats what the bar already says
+   ────────────────────────────────────────────────────────────────────────── */
+
+
+:root{
+  --radius:0px;
+  --shadow:none;
+  --rule-hair:1px;
+}
+
+body{
+  font-family:var(--brand-sans);
+  font-size:15px;
+  letter-spacing:-0.004em;
+}
+
+/* ── masthead ────────────────────────────────────────────────────────────
+   One line, set like a page title rather than an app bar. The controls sit
+   on the same baseline and recede. */
+header{
+  align-items:baseline;
+  gap:14px;
+  padding-bottom:14px;
+  margin-bottom:18px;
+  border-bottom:2px solid var(--ink);
+}
+h1{
+  font-family:var(--brand-serif);
+  font-weight:400;
+  font-size:38px;
+  letter-spacing:-0.015em;
+  line-height:1;
+}
+.sub{ font-size:13px; color:var(--ink-soft); letter-spacing:0 }
+
+.btn{
+  border-radius:3px;
+  border-color:transparent;
+  background:none;
+  color:var(--ink-soft);
+  padding:5px 8px;
+  font-size:13px;
+}
+.btn:hover{ color:var(--ink); background:var(--board) }
+.btn[aria-pressed="true"]{ color:var(--ink); background:var(--board); box-shadow:inset 0 -2px 0 var(--ink) }
+.btn.primary{
+  background:var(--ink); color:var(--paper); border-color:var(--ink); font-weight:500;
+}
+.btn.primary:hover{ background:var(--ink); color:var(--paper); opacity:.86 }
+
+/* ── the summary, as a sentence ──────────────────────────────────────────
+   The tiles went. What you actually read is the line, so the line gets the
+   room: a short measure, real line-height, and the numbers inside it set in
+   the serif so they carry without a label above them. */
+.banner{
+  background:none;
+  border:0;
+  padding:0 0 16px;
+  display:block;
+}
+.stat{ display:none }
+.banner .say{
+  font-family:var(--brand-serif);
+  font-size:21px;
+  line-height:1.45;
+  color:var(--ink);
+  max-width:58ch;
+  letter-spacing:-0.01em;
+}
+
+/* ── lanes, as a row of names ────────────────────────────────────────────
+   No dots, no chips on the nav: the lane you are on is underscored in INK,
+   not in its own colour. (This comment used to claim the underline carried the
+   lane colour. It never did: the rule uses currentColor, which resolves to
+   --ink from the line above it. Lane colour is deliberately absent from the
+   board face; it lives in the Lanes manager, where it is being chosen.) */
+nav.lanes{
+  gap:0 20px;
+  border-bottom:var(--rule-hair) solid var(--rule);
+  padding-bottom:0;
+  margin-bottom:18px;
+  align-items:flex-end;
+}
+.lane-btn{
+  border:0;
+  background:none;
+  border-radius:0;
+  padding:4px 0 9px;
+  color:var(--ink-soft);
+  font-size:15px;
+  box-shadow:inset 0 -2px 0 transparent;
+}
+.lane-btn:hover{ background:none; color:var(--ink) }
+.lane-btn[aria-current="true"]{
+  background:none;
+  color:var(--ink);
+  font-weight:600;
+  box-shadow:inset 0 -3px 0 currentColor;
+}
+/* Scoped to the nav. A bare .dot also hid the colour swatch on every row of
+   the Lanes manager, which is the one screen where a lane's colour is the
+   thing you are looking at. */
+nav.lanes .dot{ display:none }
+.count{ font-size:13px; color:var(--ink-soft); font-variant-numeric:tabular-nums }
+.needs-pip{
+  background:none; color:var(--flag-text); border:0; font-weight:700; padding:0 0 0 2px;
+  min-width:0; font-size:13px;
+}
+
+.filters .flabel{
+  text-transform:none;
+  letter-spacing:0;
+  font-size:13px;
+  color:var(--ink-soft);
+}
+.chip{
+  border-radius:3px;
+  border-color:transparent;
+  font-size:13px;
+  color:var(--ink-soft);
+}
+.chip:hover{ background:var(--board) }
+.chip[aria-pressed="true"]{
+  background:none; color:var(--ink); border-color:transparent;
+  box-shadow:inset 0 -2px 0 var(--ink);
+}
+.chip[aria-pressed="true"].c-high{ color:var(--flag-text); box-shadow:inset 0 -2px 0 var(--flag) }
+
+/* ── columns as ruled measures, not containers ───────────────────────────── */
+.cols{ gap:0 26px }
+.col{
+  background:none;
+  border:0;
+  border-radius:0;
+  padding:0;
+  min-height:0;
+}
+.col + .col{ border-left:var(--rule-hair) solid var(--rule); padding-left:26px }
+.col h2{
+  text-transform:none;
+  letter-spacing:0;
+  font-family:var(--brand-serif);
+  font-size:17px;
+  font-weight:400;
+  color:var(--ink);
+  margin:0 0 4px;
+  padding-bottom:7px;
+  border-bottom:var(--rule-hair) solid var(--rule);
+}
+.col h2 .n{ font-size:14px; color:var(--ink-soft); font-family:var(--brand-sans) }
+.col.drop{ background:var(--board); outline:0 }
+.empty{ font-size:13px; padding:10px 0 }
+
+/* ── a card is a row ─────────────────────────────────────────────────────── */
+.card{
+  background:none;
+  border:0;
+  border-top:var(--rule-hair) solid var(--rule);
+  border-radius:0;
+  box-shadow:none;
+  padding:11px 0 13px;
+  margin:0;
+}
+.card:first-of-type{ border-top:0 }
+.card:hover{ background:none }
+.card .t{
+  font-size:15px;
+  font-weight:500;
+  line-height:1.35;
+  letter-spacing:-0.006em;
+}
+
+/* The one piece of ink on the page. A card only you can move gets a solid bar
+   and a heavier title; nothing else on the board is filled, so this reads
+   from across the room and needs no label to explain itself. */
+.card.flagged{
+  border-top-color:var(--rule);
+  padding-left:14px;
+  position:relative;
+}
+.card.flagged::before{
+  content:"";
+  position:absolute; left:0; top:11px; bottom:13px; width:4px;
+  background:var(--flag);
+}
+.card.flagged .t{ font-weight:650 }
+.tag.you{ display:none }   /* the bar already says it */
+
+.ex{ font-size:13px; color:var(--ink-soft); line-height:1.5; margin-top:3px }
+
+.meta{ gap:0 10px; margin-top:7px; align-items:baseline }
+.tag{
+  background:none;
+  border:0;
+  border-radius:0;
+  padding:0;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  font-weight:400;
+}
+/* Not the accent. Terracotta is the system's rare colour, and 'High' is not
+   rare: a third of the board is High. Ink at weight does the job, and the
+   accent stays worth noticing. */
+.tag.p-high{ color:var(--ink); font-weight:650 }
+.tag.ping{ color:var(--ping); font-weight:600 }
+.src{ font-size:12.5px }
+
+.moves{ gap:4px; margin-top:7px }
+.mv{
+  border-radius:3px;
+  border-color:transparent;
+  color:var(--ink-soft);
+  width:26px; height:22px;
+}
+.mv:hover:not(:disabled){ background:var(--board); color:var(--ink) }
+
+/* ── narrow ───────────────────────────────────────────────────────────────
+   Stacked, the vertical rules between columns make no sense; they become a
+   rule above each heading instead. */
+@media (max-width:980px){
+  .col + .col{ border-left:0; padding-left:0 }
+}
+@media (max-width:620px){
+  .cols{ gap:18px 0 }
+  .col.is-empty{ padding:0 }
+  h1{ font-size:30px }
+  .banner .say{ font-size:18px }
+}
 </style>
 </head>
 <body>
@@ -259,7 +605,7 @@
     <button class="btn" id="lanesBtn">Lanes</button>
     <!-- No title here. A title beats the button's own text in the accessible
          name, so this one announced as "Show only cards flagged as needing
-         you" while reading "Needs you only" — the visible label was not in
+         you" while reading "Needs you only": the visible label was not in
          the accessible name at all (WCAG 2.5.3). The text says enough. -->
     <button class="btn" id="flagOnly" aria-pressed="false">Needs you only</button>
     <button class="btn" id="theme" title="Switch theme">Theme</button>
@@ -275,7 +621,7 @@
 
 <script>
 /* ────────────────────────────────────────────────────────────────
-   Taskboard — the Claude edition.
+   Taskboard, the Claude edition.
 
    One page, one shared database. A person works the board here; Claude
    reads and writes the same rows from any session, so the board is the
@@ -318,17 +664,17 @@
 const ME = "{{ownerName}}";
 
 /* Lanes live in the database, not here, so they can be added and retired:
-   a lane for whatever he is in the middle of, gone again when it is done.
+   a lane for whatever you are in the middle of, gone again when it is done.
    lanes/<id> = {label, colour, sortOrder, archivedAt?}, and a card's `lane`
-   is that id — which is why an added lane gets a readable slug for its id and
-   not a minted one. A box filing a card has to be able to write "money".
+   is that id, which is why an added lane gets a readable slug for its id and
+   not a minted one. An agent filing a card has to be able to write "money".
 
    Archiving a lane is ONE field write on ONE document, and it does not touch
-   the cards. The tempting alternative — archive the lane, then stamp
-   archivedAt on each of its cards — is N writes on a store with no
+   the cards. The tempting alternative, archiving the lane and then stamping
+   archivedAt on each of its cards, is N writes on a store with no
    transactions, so a failure halfway leaves the board half-archived with no
-   way to tell which half; and restoring the lane could not then tell a card he
-   had archived by hand from one the lane took with it. Instead a card whose
+   way to tell which half; and restoring the lane could not then tell a card
+   archived by hand from one the lane took with it. Instead a card whose
    lane is archived is simply off the board and listed under its lane in the
    archive, and the lane coming back brings every card back exactly as it was. */
 const PALETTE = ["#2e7d5b","#3f6fa8","#8a5a2b","#6a4b8f","#2f7f8f","#a8513f","#7a6a2b","#8f4b6a"];
@@ -338,7 +684,7 @@ const COLUMNS = [
   { id:"blocked",  label:"Blocked" },
   { id:"done",     label:"Done" },
 ];
-/* The board's real vocabulary, read off the live cards — NOT invented. It was
+/* The board's real vocabulary, read off the live cards, NOT invented. It was
    invented once: this list said low/normal/high/critical, and the live board
    has never held a single "normal" or "critical" card while 20 of 42 were
    "medium". A medium card opened in the edit form matched no option, so the
@@ -349,14 +695,14 @@ const PRIORITY_LABEL = { low:"Low", medium:"Mid", high:"High" };   // the labels
 
 const state = {
   lane: "", cards: [], lanes: [], status:"loading", flagOnly:false,
-  prio: new Set(),         // empty = every urgency; his High / Mid / Low
+  prio: new Set(),         // empty = every urgency; the High / Mid / Low chips
   err:"", writeErr:"", stale:false, lanePicked:false,
   view:"board",            // "board" | "archive"
   openId:null, editing:false, adding:false, managing:false,
   comments:[], cmtStatus:"idle", confirmDelete:null, confirmLane:null,
   /* A refusal is not a failed write. "That lane still holds cards" never
      reached the database, so it must not appear on the board under "Not
-     saved." — it belongs to the dialog that raised it, and dies with it. */
+     saved." It belongs to the dialog that raised it, and dies with it. */
   laneErr:"",
 };
 
@@ -374,7 +720,7 @@ const say = (m) => { $("live").textContent = m; };
 const now = () => new Date().toISOString();
 
 /* Lanes in nav order. A lane with no sortOrder sorts by label rather than
-   landing at the front, so a lane added by a box that forgot the field does
+   landing at the front, so a lane added by an agent that forgot the field does
    not jump the queue. */
 const lanes = () => state.lanes.filter(l => !l.archivedAt)
   .sort((a,b) => (a.sortOrder ?? 1e9) - (b.sortOrder ?? 1e9) ||
@@ -383,7 +729,7 @@ const archivedLanes = () => state.lanes.filter(l => !!l.archivedAt)
   .sort((a,b) => String(a.label||a.id).localeCompare(String(b.label||b.id)));
 const laneIds = () => new Set(lanes().map(l => l.id));
 
-/* Archived cards are gone from the board, its counts and its summary — but
+/* Archived cards are gone from the board, its counts and its summary, but
    never deleted by that act. Everything below filters through here.
 
    A card is on the board only if neither it nor its lane is archived. That one
@@ -391,10 +737,10 @@ const laneIds = () => new Set(lanes().map(l => l.id));
 const live = () => { const ok = laneIds(); return state.cards.filter(c => !c.archivedAt && ok.has(c.lane)); };
 const archived = () => state.cards.filter(c => !!c.archivedAt);
 
-/* Cards that are not archived and not on the board: their lane is archived, or
-   — if a box wrote a lane id that no lane has — it does not exist at all. The
-   second kind is a fault, so it is shown and counted rather than left to be
-   silently invisible. */
+/* Cards that are not archived and not on the board: their lane is archived,
+   or, if an agent wrote a lane id that no lane has, it does not exist at all.
+   The second kind is a fault, so it is shown and counted rather than left to
+   be silently invisible. */
 const parked  = () => { const all = new Set(state.lanes.map(l => l.id));
   const ok = laneIds();
   return state.cards.filter(c => !c.archivedAt && !ok.has(c.lane) && all.has(c.lane)); };
@@ -411,13 +757,13 @@ function visible(list){
 }
 const filtering = () => state.flagOnly || state.prio.size > 0;
 
-/* A ping is outstanding until a box acknowledges it by writing pingAckAt at or
-   after the ping. Comparing the two, rather than clearing pingedAt, means a
-   box that acknowledges while a second ping lands cannot silently swallow it,
+/* A ping is outstanding until the owner acknowledges it by writing pingAckAt
+   at or after the ping. Comparing the two, rather than clearing pingedAt, means
+   an agent that acknowledges while a second ping lands cannot silently lose it,
    and the board can still show when the last ping was. */
 const pingOpen = (c) => !!c.pingedAt && !(c.pingAckAt && c.pingAckAt >= c.pingedAt);
 
-/* The owner picker is built from the box ids actually present in the data,
+/* The owner picker is built from the owner ids actually present in the data,
    never from a hardcoded roster. The log-file registry and the card
    vocabulary drift apart in practice (one register says "some-agent", the
    board holds "someagent"), so a picker built from a roster would offer ids
@@ -429,7 +775,7 @@ function ownerOptions(current){
   return Array.from(set).sort((a,b) => a.localeCompare(b));
 }
 
-/* Which lane to open on. Lanes fill up unevenly — the first load of the pilot
+/* Which lane to open on. Lanes fill up unevenly: an early build of this board
    put all seven cards in one lane and opened on an empty one, which reads as a
    broken board. Chosen once, from the first batch of cards, and never again:
    re-choosing would yank the lane out from under whoever is reading it. */
@@ -511,14 +857,14 @@ function renderBanner(){
   if (parked().length)  b.append(stat(parked().length, "in a closed lane"));
   if (orphans().length) b.append(stat(orphans().length, "no lane", "hot"));
 
-  // One plain line. What is waiting on him comes first, because that is the
-  // only part of this board he cannot hand to a box.
+  // One plain line. What is waiting on you comes first, because that is the
+  // only part of this board you cannot hand to an agent.
   const bits = [];
   if (needs.length){
     const lanes = Array.from(new Set(needs.map(c => (laneOf(c.lane)||{}).label).filter(Boolean)));
     bits.push(needs.length === 1
       ? "One card needs you, in " + lanes[0] + "."
-      : needs.length + " cards need you — " + lanes.join(", ") + ".");
+      : needs.length + " cards need you: " + lanes.join(", ") + ".");
   }
   if (pings.length){
     const who = Array.from(new Set(pings.map(c => c.owner).filter(Boolean)));
@@ -533,7 +879,7 @@ function renderBanner(){
 
   const line = document.createElement("span");
   line.className = "say";
-  line.textContent = bits.join(" ") + (state.stale ? " Showing a saved copy — may be out of date." : "");
+  line.textContent = bits.join(" ") + (state.stale ? " Showing a saved copy. It may be out of date." : "");
   b.append(line);
 }
 
@@ -581,11 +927,11 @@ function renderLanes(){
   nav.append(renderFilters());
 }
 
-/* His urgency filter. Independent toggles rather than one picker, because
-   "High and Mid, not Low" is the question he actually asks of a board this
-   size, and none selected means everything — so the board never starts out
-   hiding cards from him. The values are the board's own (low/medium/high);
-   the labels are his (Low/Mid/High). */
+/* The urgency filter. Independent toggles rather than one picker, because
+   "High and Mid, not Low" is the question you actually ask of a board this
+   size, and none selected means everything, so the board never starts out
+   hiding cards from you. The values are the board's own (low/medium/high);
+   the labels on the chips are shorter (Low/Mid/High). */
 function renderFilters(){
   const wrap = document.createElement("div");
   wrap.className = "filters";
@@ -607,7 +953,7 @@ function renderFilters(){
     c.setAttribute("aria-pressed", String(on));
     const n = live().filter(x => String(x.priority||"") === key && x.column !== "done").length;
     // The visible text is "High"; the accessible name has to start with it.
-    c.setAttribute("aria-label", PRIORITY_LABEL[key] + " urgency — " + n + " open");
+    c.setAttribute("aria-label", PRIORITY_LABEL[key] + " urgency, " + n + " open");
     c.addEventListener("click", () => {
       if (state.prio.has(key)) state.prio.delete(key); else state.prio.add(key);
       render();
@@ -640,7 +986,7 @@ function cardEl(c){
   t.type = "button"; t.className = "t";
   t.textContent = c.title || "(untitled)";
   // No title attribute. It won the accessible-name computation here, so every
-  // card's open button announced itself as "Open details" — four identical
+  // card's open button announced itself as "Open details": four identical
   // buttons, the "click here" antipattern. The card's own title is the right
   // name, and hover already underlines to show it is clickable.
   t.addEventListener("click", () => openDetail(c.id));
@@ -682,7 +1028,7 @@ function cardEl(c){
     const target = COLUMNS[i+delta];
     const b = document.createElement("button");
     b.className = "mv"; b.type = "button"; b.textContent = label;
-    b.title = title + " (" + (target ? target.label : "—") + ")";
+    b.title = title + " (" + (target ? target.label : "none") + ")";
     b.setAttribute("aria-label", title + ": " + (c.title||"card"));
     b.disabled = !target || busy(c.id);
     if (target){
@@ -810,8 +1156,8 @@ function render(){
         : "Nothing has been filed yet. Add a card, or let Claude file one from a session."));
   } else if (!visible(live().filter(c => c.lane === state.lane)).length){
     // Four empty columns on a board that holds cards is a board that looks
-    // broken. Say where the cards actually are — and, if a filter is doing
-    // the hiding, say that instead, because that is the one he can undo.
+    // broken. Say where the cards actually are, and if a filter is doing the
+    // hiding, say that instead, because that is the one you can undo.
     const laneLabel = (laneOf(state.lane)||{}).label || state.lane;
     if (filtering() && live().some(c => c.lane === state.lane)){
       main.append(note("Nothing in " + laneLabel + " matches the filter.",
@@ -831,7 +1177,7 @@ function renderArchive(main){
   const rows = archived().sort((a,b) => String(b.archivedAt).localeCompare(String(a.archivedAt)));
   const h = document.createElement("h4");
   h.style.borderTop = "0"; h.style.paddingTop = "0"; h.style.marginTop = "0";
-  h.textContent = "Archived — " + rows.length + " card" + (rows.length === 1 ? "" : "s");
+  h.textContent = "Archived: " + rows.length + " card" + (rows.length === 1 ? "" : "s");
   main.append(h);
   if (!rows.length){
     main.append(note("No archived cards.",
@@ -887,16 +1233,16 @@ function renderArchive(main){
 }
 
 /* Cards that are neither on the board nor archived. Two ways that happens, and
-   they are not the same thing: a closed lane (ordinary, reversible, his doing)
-   and a lane id that matches no lane (a fault, almost certainly a box writing
-   a slug that does not exist). Both are listed, because a card that is in the
+   they are not the same thing: a closed lane (ordinary, reversible, somebody's
+   own doing) and a lane id that matches no lane (a fault, almost certainly an
+   agent writing a slug that does not exist). Both are listed, because a card that is in the
    database and on no screen is the failure mode this view exists to prevent. */
 function renderOffBoard(main){
   for (const l of archivedLanes()){
     const held = state.cards.filter(c => c.lane === l.id && !c.archivedAt);
     if (!held.length) continue;
     const h = document.createElement("h4");
-    h.textContent = (l.label || l.id) + " (closed lane) — " + held.length
+    h.textContent = (l.label || l.id) + " (closed lane): " + held.length
       + " card" + (held.length === 1 ? "" : "s");
     main.append(h);
     const why = document.createElement("p"); why.className = "say";
@@ -909,7 +1255,7 @@ function renderOffBoard(main){
   const orph = orphans();
   if (orph.length){
     const h = document.createElement("h4");
-    h.textContent = "No such lane — " + orph.length + " card" + (orph.length === 1 ? "" : "s");
+    h.textContent = "No such lane: " + orph.length + " card" + (orph.length === 1 ? "" : "s");
     main.append(h);
     const n = note("These cards name a lane that does not exist.",
       "Something wrote a lane id with no lane behind it. They are not on the board and not in any "
@@ -948,7 +1294,7 @@ function note(title, body){
 /* ════════════════════════════════════════════════════════════════
    WRITES. Every one is a field-scoped update() on one card, or a fresh
    document. Never a set() over an existing card: that would replace
-   fields another box had just written.
+   fields another writer had just written.
    ════════════════════════════════════════════════════════════════ */
 
 /* One card, some fields. `null` in the patch removes that field, which is how
@@ -988,7 +1334,7 @@ async function patch(card, fields, message, coll){
 function writeMessage(e, what){
   what = what || "card";
   const code = e && e.code;
-  return code === "invalid_argument"   ? "That change was refused — the " + what + " may be gone, or this board may be read-only for you."
+  return code === "invalid_argument"   ? "That change was refused. The " + what + " may be gone, or this board may be read-only for you."
        : code === "quota_exceeded"     ? "The board's database is full. Delete some archived cards and try again."
        : code === "resource_exhausted" ? "Too many writes at once. Wait a moment and try again."
        : "That change did not save. Nothing was altered.";
@@ -1046,8 +1392,9 @@ async function hardDelete(card){
    Four one-document writes. None of them touches a card. */
 
 /* A readable id, derived from the label, because a card's `lane` IS this id
-   and a box filing a card has to be able to write it from the log. A minted
-   id would be correct and useless. Suffixed on collision — including against
+   and an agent filing a card has to be able to write it from its own notes.
+   A minted id would be correct and useless. Suffixed on collision, including
+   against
    an archived lane, whose id is still spoken for by its cards. */
 function laneId(label){
   const base = String(label).toLowerCase().replace(/[^a-z0-9]+/g, "-")
@@ -1081,14 +1428,14 @@ async function addLane(label){
 }
 
 const archiveLane = (lane) => patch(lane, { archivedAt: now() },
-  (l) => (l.label || "Lane") + " closed — its cards are in the archive", "lanes");
+  (l) => (l.label || "Lane") + " closed. Its cards are in the archive", "lanes");
 const restoreLane = (lane) => patch(lane, { archivedAt: null },
   (l) => (l.label || "Lane") + " is back on the board, with its cards", "lanes");
 const renameLane  = (lane, label) => patch(lane, { label: String(label).trim() },
   (l) => "Lane renamed to " + l.label, "lanes");
 
 /* Hard delete, and only for a lane nothing points at. A lane still holding
-   cards would leave them with a lane id that no longer resolves — off the
+   cards would leave them with a lane id that no longer resolves: off the
    board, out of every count, and findable only by the orphan line in the
    banner. Deleting its cards along with it instead would be a bulk delete
    with no undo on a store with no transactions. So: empty it first. */
@@ -1097,7 +1444,7 @@ async function deleteLane(lane){
   const held = state.cards.filter(c => c.lane === lane.id).length;
   if (held){
     state.laneErr = "That lane still holds " + held + " card(s). Delete those for good first, "
-      + "or bring the lane back and move them — a lane deleted out from under its cards would "
+      + "or bring the lane back and move them first. A lane deleted out from under its cards would "
       + "leave them with nowhere to live.";
     render(); renderDialog();
     return;
@@ -1116,12 +1463,12 @@ async function deleteLane(lane){
   }
 }
 
-/* A page cannot wake a session — nothing in a browser can. So a ping is a
+/* A page cannot wake a session: nothing in a browser can. So a ping is a
    durable mark plus a line in the thread: pingedAt for the board face, a
    comment for the record, and pingAckAt left for the agent to write when it
    picks the ping up. Each agent reads its open and pinged cards at session
-   start. The acknowledgement is the part worth having — without it a sweep
-   keeps re-reporting a ping somebody already has in hand. */
+   start. The acknowledgement is the part worth having, because without it a
+   sweep keeps re-reporting a ping somebody already has in hand. */
 async function ping(card){
   const owner = card.owner;
   const ok = await patch(card, { pingedAt: now(), pingedBy: ME, pingAckAt: null },
@@ -1222,8 +1569,8 @@ function field(label, node){
    FIRST option instead, and a save then writes that first option over the real
    value. That is not hypothetical here: it downgraded every "medium" card to
    "low" until the list above was corrected. So any unrecognised current value
-   is carried in as its own option rather than dropped — a card written by a
-   box using a word this page has not been taught keeps that word. */
+   is carried in as its own option rather than dropped: a card written by an
+   agent using a word this page has not been taught keeps that word. */
 function select(options, value){
   const s = document.createElement("select"); s.className = "in";
   const v = value == null ? "" : String(value);
@@ -1245,7 +1592,7 @@ function input(value, placeholder){
 }
 
 /* Everything lane-shaped in one place: add, rename, close, bring back, delete.
-   The lane nav stays pure navigation — a board where clicking a lane might
+   The lane nav stays pure navigation: a board where clicking a lane might
    either switch to it or retire it is a board you stop trusting. */
 function renderLanesDialog(d){
   d.textContent = "";
@@ -1291,7 +1638,7 @@ function renderLanesDialog(d){
 
   // open lanes
   const h4a = document.createElement("h4");
-  h4a.textContent = "On the board — " + lanes().length;
+  h4a.textContent = "On the board: " + lanes().length;
   bd.append(h4a);
   for (const l of lanes()){
     const row = document.createElement("div"); row.className = "lrow";
@@ -1315,7 +1662,7 @@ function renderLanesDialog(d){
     arch.className = "btn"; arch.type = "button"; arch.textContent = "Close lane";
     arch.disabled = busy(l.id, "lanes");
     arch.setAttribute("aria-label", "Close lane " + (l.label || l.id)
-      + " — takes it and its " + held + " card(s) off the board, keeping both");
+      + ": takes it and its " + held + " card(s) off the board, keeping both");
     arch.addEventListener("click", async () => { await archiveLane(l); renderDialog(); });
 
     const cnt = document.createElement("span");
@@ -1329,7 +1676,7 @@ function renderLanesDialog(d){
   // closed lanes
   if (archivedLanes().length){
     const h4b = document.createElement("h4");
-    h4b.textContent = "Closed — " + archivedLanes().length;
+    h4b.textContent = "Closed: " + archivedLanes().length;
     bd.append(h4b);
     const why = document.createElement("p"); why.className = "say";
     why.textContent = "A closed lane keeps its cards. Bringing it back puts every one of them "
@@ -1356,10 +1703,10 @@ function renderLanesDialog(d){
       del.disabled = busy(l.id, "lanes");
       if (held){
         // Not disabled-and-silent: it says why, because a dead button with no
-        // reason is the thing he would come back and ask about.
+        // reason is the thing you would come back and ask about.
         del.textContent = "Delete";
         del.setAttribute("aria-label", "Delete lane " + (l.label || l.id)
-          + " — not possible while it holds " + held + " card(s)");
+          + ": not possible while it holds " + held + " card(s)");
         del.addEventListener("click", () => {
           state.laneErr = "That lane still holds " + held + " card(s). Delete those for good "
             + "from the archive first, or bring the lane back and move them.";
@@ -1443,10 +1790,10 @@ function renderDialog(){
     const col   = select(COLUMNS.map(k => ({value:k.id, label:k.label})), c.column);
     const prio  = select(PRIORITIES.map(p => ({value:p, label:PRIORITY_LABEL[p]})), c.priority || "medium");
 
-    // The owner picker, plus a free-text box for a box with no card yet.
+    // The owner picker, plus a free-text field for an owner with no card yet.
     const owners = ownerOptions(c.owner);
     const own = select(
-      [{value:"", label:"— nobody —"}]
+      [{value:"", label:"nobody"}]
         .concat(owners.map(o => ({value:o, label:o})))
         .concat([{value:"__new__", label:"Other…"}]),
       c.owner || "");
@@ -1460,11 +1807,11 @@ function renderDialog(){
     const src   = input(c.source, "where this came from");
     const notes = document.createElement("textarea");
     notes.className = "in"; notes.value = c.notes == null ? "" : String(c.notes);
-    notes.placeholder = "Anything that makes this clearer — what it means, what done looks like.";
+    notes.placeholder = "Anything that makes this clearer: what it means, what done looks like.";
 
     const flagWrap = document.createElement("label"); flagWrap.className = "check";
     const flag = document.createElement("input"); flag.type = "checkbox"; flag.checked = !!c.needsYou;
-    flagWrap.append(flag, document.createTextNode("Needs you — only you can move this one"));
+    flagWrap.append(flag, document.createTextNode("Needs you: only you can move this one"));
 
     bd.append(field("Title", title));
     const row1 = document.createElement("div"); row1.className = "grid2";
@@ -1496,7 +1843,7 @@ function renderDialog(){
         if (ok) closeDialog();
       } else {
         // Only what actually changed goes on the wire, so a save cannot
-        // overwrite a field another box touched while this sat open.
+        // overwrite a field another writer touched while this sat open.
         const diff = {};
         for (const k of Object.keys(body)){
           const old = card[k] == null ? (typeof body[k] === "boolean" ? false : "") : card[k];
@@ -1530,15 +1877,15 @@ function renderDialog(){
     if (typeof node === "string"){ dd.textContent = node; } else { dd.append(node); }
     kv.append(dt, dd);
   };
-  pair("Lane", (laneOf(card.lane)||{}).label || String(card.lane || "—"));
-  pair("Column", (colOf(card.column)||{}).label || String(card.column || "—"));
+  pair("Lane", (laneOf(card.lane)||{}).label || String(card.lane || "none"));
+  pair("Column", (colOf(card.column)||{}).label || String(card.column || "none"));
   pair("Assigned to", card.owner ? String(card.owner) : "nobody");
-  pair("Priority", card.priority ? (PRIORITY_LABEL[card.priority] || String(card.priority)) : "—");
+  pair("Priority", card.priority ? (PRIORITY_LABEL[card.priority] || String(card.priority)) : "none");
   if (card.needsYou) pair("Flag", "Needs you");
   if (card.source) pair("Source", sourceEl(String(card.source)));
   if (card.pingedAt){
     pair("Ping", pingOpen(card)
-      ? "Pinged " + fmt(card.pingedAt) + (card.pingedBy ? " by " + card.pingedBy : "") + " — not picked up yet"
+      ? "Pinged " + fmt(card.pingedAt) + (card.pingedBy ? " by " + card.pingedBy : "") + ", not picked up yet"
       : "Pinged " + fmt(card.pingedAt) + ", picked up " + fmt(card.pingAckAt));
   }
   if (card.archivedAt) pair("Archived", fmt(card.archivedAt));
@@ -1581,7 +1928,7 @@ function renderDialog(){
 
   const ta = document.createElement("textarea");
   ta.className = "in"; ta.style.minHeight = "62px";
-  ta.placeholder = "Add a comment — boxes read these too.";
+  ta.placeholder = "Add a comment. Agents read these too.";
   bd.append(field("New comment", ta));
   const post = document.createElement("button");
   post.className = "btn"; post.type = "button"; post.textContent = "Comment";
@@ -1602,15 +1949,15 @@ function renderDialog(){
 
   const pb = document.createElement("button");
   pb.className = "btn"; pb.type = "button";
-  pb.textContent = pingOpen(card) ? "Ping again" : "Ping box about this";
+  pb.textContent = pingOpen(card) ? "Ping again" : "Ping the owner about this";
   pb.disabled = busy(card.id) || !card.owner;
   // aria-label, not title, and it opens with the visible words. A bare title
   // replaces the button's text in the accessible name, so the label a sighted
   // person reads would not be the one a screen reader says (WCAG 2.5.3).
   pb.title = card.owner
     ? "Mark this for " + card.owner + " and leave a note in the thread"
-    : "Assign the card to a box first";
-  pb.setAttribute("aria-label", pb.textContent + " — " + pb.title);
+    : "Assign the card to an owner first";
+  pb.setAttribute("aria-label", pb.textContent + ", " + pb.title);
   pb.addEventListener("click", () => ping(card));
   ft.append(pb);
 
@@ -1628,7 +1975,7 @@ function renderDialog(){
     ar.className = "btn"; ar.type = "button"; ar.textContent = "Archive";
     ar.disabled = busy(card.id);
     ar.title = "Take it off the board and keep it. Deleting for good is only possible from the Archive.";
-    ar.setAttribute("aria-label", "Archive — " + ar.title);
+    ar.setAttribute("aria-label", "Archive: " + ar.title);
     ar.addEventListener("click", async () => {
       const ok = await patch(card, { archivedAt: now() }, (c) => (c.title||"Card") + " archived");
       if (ok) closeDialog();
@@ -1669,10 +2016,10 @@ function renderDialog(){
   // Subscribe once. Never inside render.
   //
   // ⚠️ The shape here is load-bearing. onSnapshot hands back a QuerySnapshot,
-  // NOT an array, and each document's body is data() — a METHOD, not a field.
+  // NOT an array, and each document's body is data(): a METHOD, not a field.
   // Calling .map on the snapshot throws inside the callback, which nothing
   // surfaces: the board sits on its loading skeletons forever with an empty
-  // console. Reading d.data as a property is quieter still — every card
+  // console. Reading d.data as a property is quieter still: every card
   // renders blank. Verified against describe_capabilities, not guessed.
   const got   = { cards:false, lanes:false };   // has this collection arrived at all
   const fresh = { cards:false, lanes:false };   // ...from the server, not the cache
@@ -1692,8 +2039,8 @@ function renderDialog(){
       state.lanePicked = true;
       state.lane = openingLane();
     }
-    // The lane he is looking at may have just been closed — by him in another
-    // tab, or by a box. Moving him is better than drawing a lane that is gone.
+    // The lane in view may have just been closed, in another tab or by an
+    // agent. Moving to a live lane reads better than drawing one that is gone.
     if (state.lane && !lanes().some(l => l.id === state.lane)){
       const first = lanes()[0];
       state.lane = first ? first.id : "";
