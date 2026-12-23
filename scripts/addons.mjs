@@ -216,6 +216,7 @@ function plannedFiles(addon, answers) {
   };
   for (const f of addon.files) {
     const src = inside(addon.dir, f.from, "from");
+    noSymlinks(addon.dir, src, `${addon.id}: source ${f.from}`);
     if (!fs.existsSync(src) || !fs.lstatSync(src).isFile()) throw new AddonError(`${addon.id}: file ${f.from} not found`);
     add(src, posix(path.normalize(f.to)));
   }
