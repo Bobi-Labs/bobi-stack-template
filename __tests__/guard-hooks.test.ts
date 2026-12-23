@@ -91,6 +91,8 @@ describe("guard-files.sh", () => {
     ["Edit", ".npmrc"],
     ["Write", ".claude/settings.json"],
     ["Edit", ".claude/hooks/guard-bash.sh"],
+    ["Edit", "pnpm-lock.yaml"],
+    ["Write", "/home/me/project/package-lock.json"],
   ])("blocks %s of %s", (tool, p) => {
     expect(file(tool, p)).toBe(2);
   });
@@ -102,6 +104,8 @@ describe("guard-files.sh", () => {
     ["Write", "lib/new-file.ts"],
     ["Read", ".claude/settings.json"],
     ["Read", "docs/keys-and-tokens.md"],
+    ["Read", "pnpm-lock.yaml"],
+    ["Edit", "package.json"],
   ])("lets %s of %s through", (tool, p) => {
     expect(file(tool, p)).toBe(0);
   });

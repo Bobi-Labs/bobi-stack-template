@@ -142,13 +142,6 @@ elif [[ "$cmd" == "test" ]]; then
     cd "$PROJECT_DIR"
     pnpm exec vitest run "$@"
 
-# ─── e2e ──────────────────────────────────────────────
-
-elif [[ "$cmd" == "e2e" ]]; then
-
-    echo "Running E2E tests (requires production build)..."
-    cd "$PROJECT_DIR"
-    pnpm exec playwright test "$@"
 
 # ─── gen-types ────────────────────────────────────────
 
@@ -249,7 +242,6 @@ Quality:
   typecheck              Run TypeScript type checker
   check                  Run lint + typecheck
   test                   Run vitest unit tests
-  e2e                    Run Playwright E2E tests
 
 Deploy & manage:
   deploy [prod]          Deploy to Vercel (default: preview)

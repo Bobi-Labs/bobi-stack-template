@@ -16,18 +16,23 @@ Always prefer CLI tools over web dashboards, REST APIs, or connector plugins whe
 
 ## Credential Management
 
-Before using any CLI tool, check `.env*` files in priority order:
+Credentials live in `.env*` files, and the agent never reads them. The security baseline blocks it, because a
+value that reaches the conversation is exposed for good. The files are loaded where they are used:
 
 1. `.env.local` (highest priority, gitignored)
 2. `.env`
 3. Environment-specific: `.env.development`, `.env.production`
+
+To learn which keys a project uses, read `.env.example`, which holds names and placeholders only. To use a value,
+run the CLI or the `ops.sh` verb that loads it (`./ops.sh gen-types` reads `.env.local` itself). If a key is
+missing, tell the owner its name and let them add it.
 
 Never hardcode credentials. Use `./ops.sh env-pull` to sync from Vercel.
 
 ## Workflow
 
 1. Check if the CLI tool is available (`which vercel`, `which supabase`, etc.)
-2. Read `.env*` files for credentials and project IDs
+2. Read `.env.example` for the key names the operation needs; never the real `.env*` files
 3. Confirm authentication (`vercel whoami`, `supabase status`, etc.)
 4. Execute the operation via CLI
 5. If the tool isn't installed, suggest installation rather than working around it

@@ -11,6 +11,7 @@ case "$input" in *'"tool_name":"Edit"'*|*'"tool_name":"Write"'*|*'"tool_name": "
 case "$path" in *.env.example|*.env.sample|*.env.template) exit 0 ;; esac
 printf '%s' "$path" | grep -Eiq '(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx)|id_(rsa|ed25519).*|\.npmrc|credentials.*)$|/\.(ssh|aws)/|/secrets/' && block "secret-file path. Ask the owner to handle it."
 case "$input" in *'"tool_name":"Edit"'*|*'"tool_name":"Write"'*|*'"tool_name": "Edit"'*|*'"tool_name": "Write"'*)
-  printf '%s' "$path" | grep -Eiq '(^|/)\.claude/(settings(\.local)?\.json|hooks/.*)$' && block "the guard's files are read-only to every session" ;;
+  printf '%s' "$path" | grep -Eiq '(^|/)\.claude/(settings(\.local)?\.json|hooks/.*)$' && block "the guard's files are read-only to every session"
+  printf '%s' "$path" | grep -Eiq '(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock)$' && block "lockfiles are generated: change package.json and run the install" ;;
 esac
 exit 0
